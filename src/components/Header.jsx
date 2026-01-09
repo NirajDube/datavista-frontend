@@ -2,9 +2,9 @@ import { FiSearch } from 'react-icons/fi';
 
 function Header () {
   return (
-    <header className="flex items-center justify-between gap-6 py-4 px-6 bg-background">
+    <header className="flex w-full justify-between gap-6 py-4 px-6 bg-background">
       {/* Search */}
-      <div className="flex-1 max-w-2xl relative">
+      <div className="flex w-full border border-input rounded-md relative">
         <FiSearch
           className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground"
           size={20}

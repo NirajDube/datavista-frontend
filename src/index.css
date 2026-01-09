@@ -254,6 +254,7 @@ body {
 
 /* Form controls and buttons */
 .search-input {
+  display: block;
   width: 100%;
   background-color: hsl(var(--card));
   border: 1px solid hsl(var(--border));
