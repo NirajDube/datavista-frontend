@@ -2,9 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import Header from '../components/Header';
-import QualityKpiGrid from '../components/quality/QualityKpiGrid'; 
-import QualityTable from '../components/quality/QualityTable';
-import { FiRefreshCw, FiDownload, FiSearch, FiArrowLeft } from 'react-icons/fi';
+import SidebarToggle from '../components/SidebarToggle';
+import axios from 'axios';
+import * as XLSX from 'xlsx';
+import { FiRefreshCw, FiDownload, FiAlertCircle, FiActivity, FiCheckCircle, FiLoader } from 'react-icons/fi';
 
 const DataQualityDashboard = () => {
     const { id } = useParams();
@@ -35,9 +36,47 @@ const DataQualityDashboard = () => {
 
     useEffect(() => { fetchData(); }, [id]);
 
-    // --- NEW DOWNLOAD LOGIC ---
-    const handleDownloadCSV = () => {
-        if (!jobData || !jobData.execution_rules) return;
+    // 4. Function to download Excel file
+    const downloadExcel = () => {
+        if (rules.length === 0) {
+            alert('No data to download');
+            return;
+        }
+
+        // Transform the data for Excel
+        const excelData = rules.map((rule) => ({
+            'Rule ID': rule.id,
+            'Field Name': rule.field,
+            'Score': rule.score,
+            'Status': rule.status,
+            'Diagnostic Detail': rule.details || rule.detail,
+        }));
+
+        // Create a new workbook and worksheet
+        const worksheet = XLSX.utils.json_to_sheet(excelData);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, 'Quality Rules');
+
+        // Set column widths
+        worksheet['!cols'] = [
+            { wch: 12 },
+            { wch: 18 },
+            { wch: 12 },
+            { wch: 12 },
+            { wch: 30 },
+        ];
+
+        // Generate filename with timestamp
+        const timestamp = new Date().toISOString().split('T')[0];
+        const filename = `DataQuality_${timestamp}.xlsx`;
+
+        // Trigger download
+        XLSX.writeFile(workbook, filename);
+    };
+
+    return (
+        <div className="flex min-h-screen bg-[#f8fafc] font-inter">
+            <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
 
         // 1. Define CSV Headers
         const headers = ["ID", "Field Name", "Rule Type", "Score", "Status", "Diagnostic Detail"];
@@ -103,14 +142,11 @@ const DataQualityDashboard = () => {
                             </div>
                             <div className="flex gap-3">
                                 <button 
-                                    onClick={() => fetchData(true)} 
-                                    disabled={isScanning}
-                                    className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white shadow-sm transition-all ${
-                                        isScanning ? 'bg-slate-400' : 'bg-blue-600 hover:bg-blue-700'
-                                    }`}
+                                    onClick={downloadExcel}
+                                    disabled={loading || rules.length === 0}
+                                    className="flex items-center gap-2 bg-white border border-slate-200 text-slate-700 px-4 py-2 rounded-lg font-semibold shadow-sm hover:bg-slate-50 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
-                                    <FiRefreshCw className={isScanning ? 'animate-spin' : ''} /> 
-                                    {isScanning ? 'SCANNING...' : 'RE-RUN SCAN'}
+                                    <FiDownload /> Download Excel
                                 </button>
                                 
                                 {/* UPDATED BUTTON */}
