@@ -1361,8 +1361,6 @@ const DataRegistrationPage = () => {
   const [downstreams, setDownstreams] = useState([]);
   const [rules, setRules] = useState([]);
   
-  const [tempUpstream, setTempUpstream] = useState("");
-  const [tempDownstream, setTempDownstream] = useState("");
   const [currentRule, setCurrentRule] = useState({ field: '', type: 'UNIQUE_CONSTRAINT', key: '', value: '' });
 
   // --- Handlers ---
@@ -1372,20 +1370,6 @@ const DataRegistrationPage = () => {
       ...prev, 
       [name]: type === 'checkbox' ? checked : value 
     }));
-  };
-
-  const addUpstream = () => {
-    if (tempUpstream.trim()) {
-      setUpstreams([...upstreams, tempUpstream]);
-      setTempUpstream(""); 
-    }
-  };
-
-  const addDownstream = () => {
-    if (tempDownstream.trim()) {
-      setDownstreams([...downstreams, tempDownstream]);
-      setTempDownstream(""); 
-    }
   };
 
   const handleAddRule = () => {
@@ -1493,6 +1477,7 @@ const DataRegistrationPage = () => {
       });
       setRules([]); setUpstreams([]); setDownstreams([]);
     } catch (error) {
+      console.error('Registration Error:', error);
       toast.error('Registration failed. Server error.', { 
         id: loadingToast,
         style: {
@@ -1521,8 +1506,7 @@ const DataRegistrationPage = () => {
         <main className="flex-1 overflow-y-auto p-6 md:p-10">
           <div className="max-w-6xl mx-auto">
             <div className="flex items-center gap-4 mb-8">
-              <div className="metric-icon blue"><FiDatabase size={24} /></div>
-              <h1 className="text-3xl font-bold text-foreground">Register Dataset</h1>
+              <h1 className="text-2xl font-bold text-[#1e293b]">Register Dataset</h1>
             </div>
 
             <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
@@ -1589,41 +1573,6 @@ const DataRegistrationPage = () => {
                 <div className="max-w-md space-y-2">
                   <label className="text-sm font-semibold text-foreground">Owner Contact</label>
                   <input name="owner_contact" type="text" value={formData.owner_contact} onChange={handleInputChange} placeholder="owner email or slack" className="search-input !pl-4" />
-                </div>
-
-                <hr className="border-border" />
-
-                {/* 5. Upstream & Downstream */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-                  <div className="space-y-4">
-                    <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-wider">Upstream Source <Required /></h3>
-                    <div className="flex flex-wrap gap-2 min-h-[30px]">
-                      {upstreams.map((s, i) => (
-                        <span key={i} className="flex items-center gap-1 px-3 py-1 bg-indigo-50 text-indigo-700 rounded-full text-xs font-bold border border-indigo-200">
-                          {s} <FiX className="cursor-pointer" onClick={() => setUpstreams(upstreams.filter((_, idx) => idx !== i))} />
-                        </span>
-                      ))}
-                    </div>
-                    <div className="flex gap-2">
-                      <input className="search-input !pl-4 flex-1" placeholder="Add source..." value={tempUpstream} onChange={(e) => setTempUpstream(e.target.value)} />
-                      <button type="button" onClick={addUpstream} className="bg-indigo-500 text-white px-4 py-2 rounded-md font-bold text-sm hover:bg-indigo-600 cursor-pointer">Add</button>
-                    </div>
-                  </div>
-
-                  <div className="space-y-4">
-                    <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-wider">Downstream Source <Required /></h3>
-                    <div className="flex flex-wrap gap-2 min-h-[30px]">
-                      {downstreams.map((s, i) => (
-                        <span key={i} className="flex items-center gap-1 px-3 py-1 bg-purple-50 text-purple-700 rounded-full text-xs font-bold border border-purple-200">
-                          {s} <FiX className="cursor-pointer" onClick={() => setDownstreams(downstreams.filter((_, idx) => idx !== i))} />
-                        </span>
-                      ))}
-                    </div>
-                    <div className="flex gap-2">
-                      <input className="search-input !pl-4 flex-1" placeholder="Add target..." value={tempDownstream} onChange={(e) => setTempDownstream(e.target.value)} />
-                      <button type="button" onClick={addDownstream} className="bg-indigo-500 text-white px-4 py-2 rounded-md font-bold text-sm hover:bg-indigo-600 cursor-pointer">Add</button>
-                    </div>
-                  </div>
                 </div>
 
                 {/* 6. Validation Rules Section */}

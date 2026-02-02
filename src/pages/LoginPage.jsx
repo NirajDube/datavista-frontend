@@ -292,18 +292,6 @@
 
 // export default LoginPage;
 
-
-
-
-
-
-
-
-
-
-
-
-// NEW CODE 1 :-  RESPONSIVE
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -386,7 +374,7 @@ const LoginPage = () => {
               type="submit" disabled={loading}
               className="w-full bg-[#00a65a] hover:bg-emerald-600 text-white py-4 rounded-xl font-bold text-sm shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2"
             >
-              {loading ? "Authenticating..." : <>LogIn <FiArrowRight /></>}
+              {loading ? "Authenticating..." : <>Log In <FiArrowRight /></>}
             </button>
           </form>
         </div>

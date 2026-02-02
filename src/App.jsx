@@ -215,6 +215,7 @@ import Violations from './pages/Compliance/Violations';
 import GovernancePolicy from './pages/GovernancePolicy';
 import DataQualityDashboard from './pages/DataQualityDashboard';
 import QualityBatchList from './pages/QualityBatchList';
+import RegisterLineages from './pages/RegisterLineages';
 
 
 /**
@@ -289,6 +290,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <LineagePage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route path="/register-lineage"
+            element={
+              <ProtectedRoute>
+                <RegisterLineages />
               </ProtectedRoute>
             }
           />

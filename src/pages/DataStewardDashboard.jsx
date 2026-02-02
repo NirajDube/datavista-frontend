@@ -314,7 +314,8 @@ const Dashboard = () => {
                                                     <td className="px-8 py-5">
                                                         <span className={`font-bold uppercase text-[10px] tracking-widest ${
                                                             ds.classification === 'SENSITIVE' ? 'text-red-500' : 
-                                                            ds.classification === 'CONFIDENTIAL' ? 'text-yellow-500' : 'text-green-500'
+                                                            ds.classification === 'CONFIDENTIAL' ? 'text-yellow-500' :
+                                                            ds.classification === 'INTERNAL' ? 'text-blue-500' : 'text-green-500'
                                                         }`}>
                                                             {ds.classification}
                                                         </span>

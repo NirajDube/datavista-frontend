@@ -16,7 +16,7 @@ export async function getLineage(datasetId) {
 
   const client = Client();
   try {
-    const res = await client.get('/lineage', {
+    const res = await client.get('/transformedLineage', {
       params: { dataset_id: datasetId },
     });
 
