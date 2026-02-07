@@ -1515,14 +1515,14 @@ const DataRegistrationPage = () => {
                 {/* 1. Basic Info */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   <div className="space-y-2">
-                    <label className="text-sm font-semibold text-foreground">Owner <Required /></label>
+                    <label className="block text-xs font-bold text-slate-700 mb-2 uppercase">Owner <Required /></label>
                     <select name="owner_unit_id" value={formData.owner_unit_id} onChange={handleInputChange} className="search-input !pl-4 cursor-pointer">
                       <option value="">-- Select Owner --</option>
                       <option value="1">Ferrari</option>
                     </select>
                   </div>
                   <div className="space-y-2">
-                    <label className="text-sm font-semibold text-foreground">Department <Required /></label>
+                    <label className="block text-xs font-bold text-slate-700 mb-2 uppercase">Department <Required /></label>
                     <select name="department" value={formData.department} onChange={handleInputChange} className="search-input !pl-4 cursor-pointer">
                       <option value="">-- Select Department --</option>
                       <option value="Sourcing">Data Sourcing</option>
@@ -1530,7 +1530,7 @@ const DataRegistrationPage = () => {
                     </select>
                   </div>
                   <div className="space-y-2">
-                    <label className="text-sm font-semibold text-foreground">Data Source <Required /></label>
+                    <label className="block text-xs font-bold text-slate-700 mb-2 uppercase">Data Source <Required /></label>
                     <select name="source_type" value={formData.source_type} onChange={handleInputChange} className="search-input !pl-4 cursor-pointer">
                       <option value="">-- Select Type --</option>
                       <option value="CSV">CSV</option>
@@ -1543,7 +1543,7 @@ const DataRegistrationPage = () => {
                 {/* 2. Classification & Name */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <label className="text-sm font-semibold text-foreground">Classification <Required /></label>
+                    <label className="block text-xs font-bold text-slate-700 mb-2 uppercase">Classification <Required /></label>
                     <select name="classification" value={formData.classification} onChange={handleInputChange} className="search-input !pl-4 cursor-pointer">
                       <option value="PUBLIC">Public</option>
                       <option value="INTERNAL">Internal</option>
@@ -1552,7 +1552,7 @@ const DataRegistrationPage = () => {
                     </select>
                   </div>
                   <div className="space-y-2">
-                    <label className="text-sm font-semibold text-foreground">Dataset Name <Required /></label>
+                    <label className="block text-xs font-bold text-slate-700 mb-2 uppercase">Dataset Name <Required /></label>
                     <input name="name" type="text" value={formData.name} onChange={handleInputChange} placeholder="e.g., external_leads_feed" className="search-input !pl-4" />
                   </div>
                 </div>
@@ -1560,18 +1560,18 @@ const DataRegistrationPage = () => {
                 {/* 3. Domain & Description */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <label className="text-sm font-semibold text-foreground">Domain <Required /></label>
+                    <label className="block text-xs font-bold text-slate-700 mb-2 uppercase">Domain <Required /></label>
                     <input name="domain" type="text" value={formData.domain} onChange={handleInputChange} placeholder="e.g., Sales" className="search-input !pl-4" />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-sm font-semibold text-foreground">Short Description</label>
+                    <label className="block text-xs font-bold text-slate-700 mb-2 uppercase">Short Description</label>
                     <input name="description" type="text" value={formData.description} onChange={handleInputChange} placeholder="Brief description" className="search-input !pl-4" />
                   </div>
                 </div>
 
                 {/* 4. Owner Contact */}
                 <div className="max-w-md space-y-2">
-                  <label className="text-sm font-semibold text-foreground">Owner Contact</label>
+                  <label className="block text-xs font-bold text-slate-700 mb-2 uppercase">Owner Contact</label>
                   <input name="owner_contact" type="text" value={formData.owner_contact} onChange={handleInputChange} placeholder="owner email or slack" className="search-input !pl-4" />
                 </div>
 
@@ -1638,7 +1638,7 @@ const DataRegistrationPage = () => {
                   <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-wider">Governance Policies</h3>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div className="space-y-2">
-                      <label className="text-sm font-semibold text-foreground">Governance Rule <Required /></label>
+                      <label className="block text-xs font-bold text-slate-700 mb-2 uppercase">Governance Rule <Required /></label>
                       <select name="governance_rule" value={formData.governance_rule} onChange={handleInputChange} className="search-input !pl-4 cursor-pointer">
                         <option value="GDPR">GDPR</option>
                         <option value="ISO">ISO 27001</option>
@@ -1646,7 +1646,7 @@ const DataRegistrationPage = () => {
                       </select>
                     </div>
                     <div className="space-y-2">
-                      <label className="text-sm font-semibold text-foreground">Retention Period <Required /></label>
+                      <label className="block text-xs font-bold text-slate-700 mb-2 uppercase">Retention Period <Required /></label>
                       <div className="flex gap-2">
                         <input name="retention_months" type="number" value={formData.retention_months} onChange={handleInputChange} placeholder="Months" className="search-input !pl-4" />
                         <input name="retention_days" type="number" value={formData.retention_days} onChange={handleInputChange} placeholder="Days" className="search-input !pl-4" />
@@ -1655,7 +1655,7 @@ const DataRegistrationPage = () => {
                     <div className="flex items-end pb-2">
                       <label className="flex items-center gap-3 cursor-pointer group">
                         <input name="is_masked" type="checkbox" checked={formData.is_masked} onChange={handleInputChange} className="w-5 h-5 cursor-pointer" />
-                        <span className="text-sm font-semibold text-foreground">Dataset is Masked</span>
+                        <span className="text-sm font-semibold text-slate-700">Dataset is Masked</span>
                       </label>
                     </div>
                   </div>

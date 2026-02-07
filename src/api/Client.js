@@ -1,9 +1,7 @@
-
-// client.js
 import axios from 'axios';
 
 /**
- * Axios client configured for your json-server:
+ * Axios client configured for json-server:
  * Base URL: http://localhost:3000/api/v1
  */
 export function Client() {

@@ -48,9 +48,9 @@ const AllDatasetsView = () => {
                         <div className="flex items-center gap-4">
                             <button
                                 onClick={() => navigate(-1)}
-                                className="flex items-center gap-2 text-blue-600 hover:text-blue-700 font-medium transition-colors"
+                                className="flex items-center gap-2 text-blue-600 hover:text-blue-700 font-medium transition-colors cursor-pointer"
                             >
-                                <FiArrowLeft className="w-5 h-5" />
+                                <FiArrowLeft className="w-5 h-5 cursor-pointer" />
                                 Back
                             </button>
                             

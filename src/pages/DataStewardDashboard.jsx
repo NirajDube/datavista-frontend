@@ -36,7 +36,7 @@
 
 //                 <main className="flex-1 p-8">
 //                     <div className="max-w-7xl mx-auto">
-                        
+
 //                         {/* Header Section with Navigation Button */}
 //                         <div className="flex justify-between items-center mb-8">
 //                             <h1 className="text-2xl font-bold text-[#1e293b]">Data Steward Dashboard</h1>
@@ -167,9 +167,9 @@ const Dashboard = () => {
     const navigate = useNavigate();
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
     const [datasets, setDatasets] = useState([]);
-    
+
     const [searchQuery, setSearchQuery] = useState("");
-    
+
     const [selectedDataset, setSelectedDataset] = useState(null);
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -189,7 +189,7 @@ const Dashboard = () => {
     }, []);
 
     const filteredDatasets = useMemo(() => {
-        return datasets.filter(ds => 
+        return datasets.filter(ds =>
             ds.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
             (ds.domain && ds.domain.toLowerCase().includes(searchQuery.toLowerCase())) ||
             (ds.classification && ds.classification.toLowerCase().includes(searchQuery.toLowerCase()))
@@ -219,7 +219,7 @@ const Dashboard = () => {
 
             // 2. UPDATE UI STATE
             setDatasets(datasets.filter(ds => ds.id !== datasetToDelete.id));
-            
+
             toast.success('Dataset permanently removed.', { id: loadingToast });
             setIsDeleteModalOpen(false);
             setDatasetToDelete(null);
@@ -244,10 +244,10 @@ const Dashboard = () => {
 
                 <main className="flex-1 p-8">
                     <div className="max-w-7xl mx-auto">
-                        
+
                         <div className="flex justify-between items-center mb-8">
                             <h1 className="text-2xl font-bold text-[#1e293b]">Data Steward Dashboard</h1>
-                            <button 
+                            <button
                                 onClick={() => navigate('/register')}
                                 className="flex items-center gap-2 bg-[#3b82f6] text-white px-5 py-2.5 rounded-xl font-semibold shadow-sm hover:bg-blue-700 transition-all cursor-pointer"
                             >
@@ -293,6 +293,10 @@ const Dashboard = () => {
                                         Filtering by: "{searchQuery}"
                                     </span>
                                 )}
+                                <button
+                                    onClick={() => navigate('/all-datasets')}
+                                    className="text-sm font-medium text-slate-500 border border-slate-200 px-4 py-1.5 rounded-xl hover:bg-slate-50 cursor-pointer transition-colors"
+                                >View All</button>
                             </div>
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left">
@@ -312,11 +316,10 @@ const Dashboard = () => {
                                                     <td className="px-8 py-5 font-semibold text-slate-800">{ds.name}</td>
                                                     <td className="px-8 py-5 text-slate-500">{ds.domain || "Sales"}</td>
                                                     <td className="px-8 py-5">
-                                                        <span className={`font-bold uppercase text-[10px] tracking-widest ${
-                                                            ds.classification === 'SENSITIVE' ? 'text-red-500' : 
-                                                            ds.classification === 'CONFIDENTIAL' ? 'text-yellow-500' :
-                                                            ds.classification === 'INTERNAL' ? 'text-blue-500' : 'text-green-500'
-                                                        }`}>
+                                                        <span className={`font-bold uppercase text-[10px] tracking-widest ${ds.classification === 'SENSITIVE' ? 'text-red-500' :
+                                                                ds.classification === 'CONFIDENTIAL' ? 'text-yellow-500' :
+                                                                    ds.classification === 'INTERNAL' ? 'text-blue-500' : 'text-green-500'
+                                                            }`}>
                                                             {ds.classification}
                                                         </span>
                                                     </td>
@@ -349,7 +352,7 @@ const Dashboard = () => {
                 <div className={`absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl transition-transform duration-300 transform ${isDrawerOpen ? 'translate-x-0' : 'translate-x-full'} flex flex-col`}>
                     <div className="p-6 border-b border-slate-100 flex justify-between items-center">
                         <h2 className="text-xl font-bold text-slate-800">Dataset Details</h2>
-                        <button onClick={() => setIsDrawerOpen(false)} className="p-2 hover:bg-slate-100 rounded-full text-slate-400"><FiX size={20}/></button>
+                        <button onClick={() => setIsDrawerOpen(false)} className="p-2 hover:bg-slate-100 rounded-full text-slate-400"><FiX size={20} /></button>
                     </div>
                     <div className="p-8 flex-1 overflow-y-auto space-y-8">
                         <div>
@@ -370,7 +373,7 @@ const Dashboard = () => {
                             </div>
                         </div>
                         <button onClick={() => navigate('/data-lineage')} className="w-full py-4 bg-blue-600 text-white font-bold rounded-xl shadow-lg hover:bg-blue-700 transition-all flex justify-center items-center gap-2">
-                             Explore Lineage
+                            Explore Lineage
                         </button>
                     </div>
                 </div>
