@@ -1,5 +1,3 @@
-
-// lineage.js
 import { Client } from './Client';
 
 /**

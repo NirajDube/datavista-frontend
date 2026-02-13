@@ -150,7 +150,7 @@ function RegisterLineages() {
                             className={`mt-8 px-12 py-4 rounded-xl font-bold text-white shadow-lg transition-all 
                                 ${isSubmitting ? 'bg-slate-400 cursor-not-allowed' : 'bg-[#00a65a] hover:bg-[#008d4c] hover:scale-[1.02] active:scale-[0.98]'}`}
                         >
-                            {isSubmitting ? 'Registering...' : 'Regsiter Lineage'}
+                            {isSubmitting ? 'Registering...' : 'Register Lineage'}
                         </button>
                     </div>
                 </div>
