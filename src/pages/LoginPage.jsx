@@ -82,6 +82,17 @@ const LoginPage = () => {
             >
               {loading ? "Authenticating..." : <>Log In <FiArrowRight /></>}
             </button>
+
+            <p className="text-sm text-slate-500 font-medium">
+              New Data Steward?{' '}
+            <button
+            type="button"
+            onClick={() => navigate('/new-steward')} // ✅ CHANGE 2: Match the unique path
+            className="text-[#00a65a] hover:text-emerald-700 font-bold hover:underline"
+            >
+              Register here
+          </button>
+          </p>
           </form>
         </div>
       </div>
