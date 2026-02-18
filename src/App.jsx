@@ -3,6 +3,8 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 
 // Import your Pages/Components
 import LoginPage from './pages/LoginPage';
+// IMPORT FOR NEW USER REGISTRATION
+import RegisterPage from './pages/RegisterPage';
 import DataStewardDashboard from './pages/DataStewardDashboard';
 import DataRegistrationPage from './pages/DataRegistrationPage';
 import LineagePage from './pages/LineagePage'
@@ -51,6 +53,11 @@ function App() {
               These will only open if a user from your users.json 
               successfully logs in via the AuthContext.
           */}
+
+          {/* ✅ FIXED: Use /signup for the USER registration form. 
+              This is NOT protected, so it won't redirect to login. */}
+          <Route path="/new-steward" element={<RegisterPage />} />
+          
           <Route
             path="/dashboard"
             element={

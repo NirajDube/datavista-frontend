@@ -1,0 +1,221 @@
+import React, { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { FiMail, FiLock, FiEye, FiEyeOff, FiArrowRight, FiUser, FiPhone, FiBriefcase, FiChevronDown } from 'react-icons/fi';
+import logo from '../assets/logo.png'; 
+
+const RegisterPage = () => {
+  const [showPassword, setShowPassword] = useState(false);
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const dropdownRef = useRef(null);
+  const navigate = useNavigate();
+
+  const countryData = [
+    { code: '+91', flag: '🇮🇳', label: 'IN' },
+    { code: '+1', flag: '🇺🇸', label: 'US' },
+    { code: '+44', flag: '🇬🇧', label: 'UK' },
+    { code: '+61', flag: '🇦🇺', label: 'AU' },
+    { code: '+971', flag: '🇦🇪', label: 'AE' },
+    { code: '+65', flag: '🇸🇬', label: 'SG' }
+  ];
+
+  const [formData, setFormData] = useState({
+    firstName: '',
+    lastName: '',
+    username: '',
+    countryCode: '+91',
+    phone: '',
+    email: '',
+    organization: '',
+    password: ''
+  });
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    if (name === 'phone') {
+      const onlyNums = value.replace(/[^0-9]/g, '');
+      if (onlyNums.length <= 10) {
+        setFormData({ ...formData, [name]: onlyNums });
+      }
+      return;
+    }
+    setFormData({ ...formData, [name]: value });
+  };
+
+  const currentCountry = countryData.find(c => c.code === formData.countryCode);
+
+  return (
+    <div className="min-h-screen w-full bg-[#f1f5f9] font-inter flex items-center justify-center p-4 md:p-8 relative">
+      <div className="absolute inset-0 opacity-[0.05] pointer-events-none hidden sm:block"
+        style={{ backgroundImage: `linear-gradient(#1e293b 1px, transparent 1px), linear-gradient(90deg, #1e293b 1px, transparent 1px)`, backgroundSize: '40px 40px' }}>
+      </div>
+
+      <div className="w-full max-w-[540px] z-10">
+        <div className="text-center mb-6">
+          <img src={logo} alt="Datavista" className="h-20 mx-auto mb-4 object-contain" />
+          <h2 className="text-xl md:text-2xl font-black text-slate-900 tracking-tight">Steward Registration</h2>
+        </div>
+
+        <div className="bg-white border border-slate-100 rounded-[32px] shadow-2xl overflow-hidden">
+          <form className="p-6 md:p-8 space-y-5" onSubmit={(e) => e.preventDefault()}>
+            
+            {/* Row 1: First & Last Name */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">First Name</label>
+                <div className="relative">
+                  <FiUser className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" size={18} />
+                  <input
+                    type="text" name="firstName" required placeholder="John"
+                    className="w-full h-12 pl-12 bg-slate-50/50 border border-slate-200 rounded-xl outline-none focus:border-[#00a65a] text-sm"
+                    value={formData.firstName} onChange={handleChange}
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Last Name</label>
+                <div className="relative">
+                  <FiUser className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" size={18} />
+                  <input
+                    type="text" name="lastName" required placeholder="Doe"
+                    className="w-full h-12 pl-12 bg-slate-50/50 border border-slate-200 rounded-xl outline-none focus:border-[#00a65a] text-sm"
+                    value={formData.lastName} onChange={handleChange}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Row 2: Username (Now Full Width) */}
+            <div className="space-y-1.5">
+              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Username</label>
+              <div className="relative">
+                <FiUser className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" size={18} />
+                <input
+                  type="text" name="username" required placeholder="johndoe99"
+                  className="w-full h-12 pl-12 bg-slate-50/50 border border-slate-200 rounded-xl outline-none focus:border-[#00a65a] text-sm"
+                  value={formData.username} onChange={handleChange}
+                />
+              </div>
+            </div>
+
+            {/* Row 3: Phone Number (Now Full Width on a New Line) */}
+            <div className="space-y-1.5">
+              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Phone Number</label>
+              <div className="flex gap-2">
+                <div className="relative" ref={dropdownRef}>
+                  <button
+                    type="button"
+                    onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                    className="h-12 px-3 bg-slate-50/50 border border-slate-200 rounded-xl flex items-center gap-2 text-sm font-bold text-slate-700 min-w-[95px] justify-between"
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <span className="text-base">{currentCountry?.flag}</span>
+                      {formData.countryCode}
+                    </span>
+                    <FiChevronDown size={14} className="text-slate-400" />
+                  </button>
+
+                  {isDropdownOpen && (
+                    <div className="absolute top-13 left-0 w-32 bg-white border border-slate-200 rounded-xl shadow-lg z-50 py-1 overflow-hidden">
+                      {countryData.map((item) => (
+                        <button
+                          key={item.code} type="button"
+                          onClick={() => { setFormData({ ...formData, countryCode: item.code }); setIsDropdownOpen(false); }}
+                          className="w-full px-3 py-2.5 text-left flex items-center gap-2 hover:bg-slate-50 text-sm font-bold border-b border-slate-50 last:border-0 text-slate-600"
+                        >
+                          <span className="text-base">{item.flag}</span>
+                          {item.code}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="relative flex-1">
+                  <FiPhone className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" size={18} />
+                  <input
+                    type="tel" name="phone" required placeholder="10-digit number"
+                    className="w-full h-12 pl-12 bg-slate-50/50 border border-slate-200 rounded-xl outline-none focus:border-[#00a65a] text-sm"
+                    value={formData.phone} onChange={handleChange}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Row 4: Email */}
+            <div className="space-y-1.5">
+              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Work Email</label>
+              <div className="relative">
+                <FiMail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" size={18} />
+                <input
+                  type="email" name="email" required placeholder="name@company.com"
+                  className="w-full h-12 pl-12 bg-slate-50/50 border border-slate-200 rounded-xl outline-none focus:border-[#00a65a] text-sm"
+                  value={formData.email} onChange={handleChange}
+                />
+              </div>
+            </div>
+
+            {/* Row 5: Organization */}
+            <div className="space-y-1.5">
+              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Organization</label>
+              <div className="relative">
+                <FiBriefcase className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" size={18} />
+                <input
+                  type="text" name="organization" required placeholder="Company Name"
+                  className="w-full h-12 pl-12 bg-slate-50/50 border border-slate-200 rounded-xl outline-none focus:border-[#00a65a] text-sm"
+                  value={formData.organization} onChange={handleChange}
+                />
+              </div>
+            </div>
+
+            {/* Row 6: Password */}
+            <div className="space-y-1.5">
+              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Password</label>
+              <div className="relative">
+                <FiLock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" size={18} />
+                <input
+                  type={showPassword ? "text" : "password"} name="password" required placeholder="••••••••"
+                  className="w-full h-12 pl-12 pr-12 bg-slate-50/50 border border-slate-200 rounded-xl outline-none focus:border-[#00a65a] text-sm"
+                  value={formData.password} onChange={handleChange}
+                />
+                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300">
+                  {showPassword ? <FiEyeOff size={18} /> : <FiEye size={18} />}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="w-full bg-[#00a65a] hover:bg-emerald-600 text-white py-4 mt-2 rounded-xl font-bold text-sm shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2"
+            >
+              Complete Registration <FiArrowRight />
+            </button>
+
+            <div className="text-center mt-6 pt-4 border-t border-slate-100">
+              <p className="text-sm text-slate-500 font-medium">
+                Already have an account?{' '}
+                <button type="button" onClick={() => navigate('/')} className="text-[#00a65a] hover:text-emerald-700 font-bold hover:underline transition-all">
+                  Log in
+                </button>
+              </p>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default RegisterPage;
