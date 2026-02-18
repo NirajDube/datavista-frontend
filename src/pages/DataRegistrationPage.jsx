@@ -1,18 +1,18 @@
 import { useState } from 'react';
-import axios from 'axios';
-import Sidebar from '../components/Sidebar'; 
+import Sidebar from '../components/Sidebar';
 import Header from '../components/Header';
 import SidebarToggle from '../components/SidebarToggle';
 import { useAuth } from '../context/AuthContext';
 import { FiDatabase, FiPlus, FiTrash2, FiInfo, FiX, FiShield, FiCode } from 'react-icons/fi';
 import toast, { Toaster } from 'react-hot-toast';
+import apiClient from '../api/Client';
 
 const Required = () => <span className="text-destructive ml-1 text-red-500">*</span>;
 
 const DataRegistrationPage = () => {
   const { user } = useAuth();
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-  
+
   // --- Form State ---
   const [formData, setFormData] = useState({
     name: '',
@@ -29,25 +29,26 @@ const DataRegistrationPage = () => {
     is_masked: false
   });
 
-  const [upstreams, setUpstreams] = useState([]);
-  const [downstreams, setDownstreams] = useState([]);
   const [rules, setRules] = useState([]);
-  
+
+  const [schema, setSchema] = useState([]);
+  const [currentSchema, setCurrentSchema] = useState({ column: '', type: 'STRING' });
+
   const [currentRule, setCurrentRule] = useState({ field: '', type: 'UNIQUE_CONSTRAINT', key: '', value: '' });
 
   // --- Handlers ---
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setFormData(prev => ({ 
-      ...prev, 
-      [name]: type === 'checkbox' ? checked : value 
+    setFormData(prev => ({
+      ...prev,
+      [name]: type === 'checkbox' ? checked : value
     }));
   };
 
   const handleAddRule = () => {
     if (currentRule.field.trim()) {
       setRules([...rules, { ...currentRule }]);
-      setCurrentRule({ field: '', type: 'UNIQUE_CONSTRAINT', key: '', value: '' }); 
+      setCurrentRule({ field: '', type: 'UNIQUE_CONSTRAINT', key: '', value: '' });
     }
   };
 
@@ -66,20 +67,36 @@ const DataRegistrationPage = () => {
     return mappedRules;
   };
 
+  // Handler for adding/removing schema columns
+  const handleAddSchema = () => {
+    if (currentSchema.column.trim()) {
+      setSchema([...schema, { ...currentSchema }]);
+      setCurrentSchema({ column: '', type: 'STRING' });
+    }
+  };
+
+  const removeSchema = (index) => setSchema(schema.filter((_, i) => i !== index));
+
+  const getMappedSchema = () => {
+    return schema.reduce((acc, curr) => {
+      acc[curr.column] = curr.type;
+      return acc;
+    }, {});
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const isBasicInfoMissing = 
-        !formData.name.trim() || 
-        !formData.owner_unit_id || 
-        !formData.department || 
-        !formData.source_type || 
-        !formData.domain.trim();
-    
-    const isRetentionMissing = !formData.retention_months || !formData.retention_days;
-    const isLineageMissing = upstreams.length === 0 || downstreams.length === 0;
+    const isBasicInfoMissing =
+      !formData.name.trim() ||
+      !formData.owner_unit_id ||
+      !formData.department ||
+      !formData.source_type ||
+      !formData.domain.trim();
 
-    if (isBasicInfoMissing || isRetentionMissing || isLineageMissing) {
+    const isRetentionMissing = !formData.retention_months || !formData.retention_days;
+
+    if (isBasicInfoMissing || isRetentionMissing) {
       toast.error('Validation Error: Please fill all fields marked with *', {
         style: {
           borderRadius: '10px',
@@ -104,18 +121,17 @@ const DataRegistrationPage = () => {
 
     const payload = {
       name: formData.name,
-      fqn: `ferrari.${formData.domain.toLowerCase() || 'general'}.${formData.name}`,
+      fqn: `ferrari.${formData.domain.toLowerCase() || 'general'}.${formData.name.replace(/[^a-zA-Z0-9]/g, '')}`,
       source_type: formData.source_type,
       owner_unit_id: parseInt(formData.owner_unit_id),
-      operator_id: user?.id || 1, 
+      operator_id: user?.id || 1,
       classification: formData.classification,
       description: formData.description,
       metadata: {
         description: formData.description,
+        schema: getMappedSchema(),
         tags: {
-          domain: formData.domain,
-          upstreams: upstreams,
-          downstreams: downstreams
+          domain: formData.domain
         },
         validation_rules: getMappedRules(),
         governance: {
@@ -129,8 +145,9 @@ const DataRegistrationPage = () => {
     };
 
     try {
-      await axios.post("http://localhost:3000/api/v1/datasets", payload);
-      toast.success('Dataset Registered Successfully!', { 
+      await apiClient.post("datasets", payload);
+      console.log('Dataset registration successful:', payload);
+      toast.success('Dataset Registered Successfully!', {
         id: loadingToast,
         style: {
           borderRadius: '10px',
@@ -140,16 +157,17 @@ const DataRegistrationPage = () => {
           fontWeight: '700'
         }
       });
-      
-      setFormData({ 
-        name: '', owner_unit_id: '', department: '', source_type: '', 
+
+      setFormData({
+        name: '', owner_unit_id: '', department: '', source_type: '',
         classification: 'INTERNAL', domain: '', description: '', owner_contact: '',
         governance_rule: 'GDPR', retention_months: '', retention_days: '', is_masked: false
       });
-      setRules([]); setUpstreams([]); setDownstreams([]);
+      setRules([]); setSchema([]);
     } catch (error) {
+      console.log('Dataset registration successful:', payload);
       console.error('Registration Error:', error);
-      toast.error('Registration failed. Server error.', { 
+      toast.error('Registration failed. Server error.', {
         id: loadingToast,
         style: {
           borderRadius: '10px',
@@ -182,7 +200,7 @@ const DataRegistrationPage = () => {
 
             <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
               <form className="p-8 space-y-8" onSubmit={handleSubmit}>
-                
+
                 {/* 1. Basic Info */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   <div className="space-y-2">
@@ -246,57 +264,139 @@ const DataRegistrationPage = () => {
                   <input name="owner_contact" type="text" value={formData.owner_contact} onChange={handleInputChange} placeholder="owner email or slack" className="search-input !pl-4" />
                 </div>
 
+                {/* Schema Capture Section */}
+                <div className="space-y-4 border-t border-border pt-6">
+                  <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-wider">Schema Definition <Required /></h3>
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+                    {/* Left: Inputs */}
+                    <div className="space-y-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input
+                          className="search-input !pl-4"
+                          placeholder="Column Name (e.g. user_id)"
+                          value={currentSchema.column}
+                          onChange={(e) => setCurrentSchema({ ...currentSchema, column: e.target.value })}
+                        />
+                        <select
+                          className="search-input !pl-4 cursor-pointer"
+                          value={currentSchema.type}
+                          onChange={(e) => setCurrentSchema({ ...currentSchema, type: e.target.value })}
+                        >
+                          <option value="STRING">STRING</option>
+                          <option value="INTEGER">INTEGER</option>
+                          <option value="BOOLEAN">BOOLEAN</option>
+                          <option value="FLOAT">FLOAT</option>
+                          <option value="TIMESTAMP">TIMESTAMP</option>
+                          <option value="JSON">JSON</option>
+                        </select>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleAddSchema}
+                        className="flex items-center gap-2 bg-blue-600 text-white px-6 py-2.5 rounded-md text-sm font-bold shadow-sm cursor-pointer hover:bg-blue-700"
+                      >
+                        <FiPlus size={18} /> Add Column
+                      </button>
+
+                      {schema.length > 0 && (
+                        <div className="border border-border rounded-lg overflow-hidden mt-2">
+                          <table className="w-full text-sm text-left">
+                            <thead className="bg-muted/50 text-xs uppercase text-muted-foreground font-semibold">
+                              <tr>
+                                <th className="px-4 py-3">Column</th>
+                                <th className="px-4 py-3">Type</th>
+                                <th className="px-4 py-3 text-right">Action</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-border">
+                              {schema.map((item, index) => (
+                                <tr key={index} className="hover:bg-muted/20">
+                                  <td className="px-4 py-2.5 font-medium">{item.column}</td>
+                                  <td className="px-4 py-2.5">
+                                    <span className="text-[10px] bg-blue-100 text-blue-700 rounded px-2 py-1 font-bold">
+                                      {item.type}
+                                    </span>
+                                  </td>
+                                  <td className="px-4 py-2.5 text-right">
+                                    <button
+                                      type="button"
+                                      onClick={() => removeSchema(index)}
+                                      className="text-red-500 p-1.5 hover:bg-red-50 rounded-full transition-colors"
+                                    >
+                                      <FiTrash2 size={16} />
+                                    </button>
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Right: JSON Preview */}
+                    <div className="space-y-2">
+                      <div className="bg-[#1e293b] rounded-xl p-4 h-full min-h-[150px] shadow-inner border border-slate-800">
+                        <pre className="text-emerald-400 text-[11px] leading-relaxed font-mono">
+                          {JSON.stringify(getMappedSchema(), null, 2)}
+                        </pre>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
                 {/* 6. Validation Rules Section */}
                 <div className="space-y-4 border-t border-border pt-6">
                   <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-wider">Validation Rules <Required /></h3>
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                     {/* Left side: Input Form */}
                     <div className="space-y-4">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <input className="search-input !pl-4" placeholder="Field name" value={currentRule.field} onChange={(e) => setCurrentRule({...currentRule, field: e.target.value})} />
-                            <select className="search-input !pl-4 cursor-pointer" value={currentRule.type} onChange={(e) => setCurrentRule({...currentRule, type: e.target.value})}>
-                            <option value="UNIQUE">UNIQUE</option>
-                            <option value="NOT_NULL">NOT_NULL</option>
-                            <option value="REGEX">REGEX</option>
-                            </select>
-                        </div>
-                        <button type="button" onClick={handleAddRule} className="flex items-center gap-2 bg-indigo-500 text-white px-6 py-2.5 rounded-md text-sm font-bold shadow-sm cursor-pointer hover:bg-indigo-600">
-                            <FiPlus size={18} /> Add Rule
-                        </button>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input className="search-input !pl-4" placeholder="Field name" value={currentRule.field} onChange={(e) => setCurrentRule({ ...currentRule, field: e.target.value })} />
+                        <select className="search-input !pl-4 cursor-pointer" value={currentRule.type} onChange={(e) => setCurrentRule({ ...currentRule, type: e.target.value })}>
+                          <option value="UNIQUE">UNIQUE</option>
+                          <option value="NOT_NULL">NOT_NULL</option>
+                          <option value="REGEX">REGEX</option>
+                        </select>
+                      </div>
+                      <button type="button" onClick={handleAddRule} className="flex items-center gap-2 bg-blue-600 text-white px-6 py-2.5 rounded-md text-sm font-bold shadow-sm cursor-pointer hover:bg-blue-700">
+                        <FiPlus size={18} /> Add Rule
+                      </button>
 
-                        {rules.length > 0 && (
-                            <div className="border border-border rounded-lg overflow-hidden mt-2">
-                            <table className="w-full text-sm text-left">
-                                <thead className="bg-muted/50 text-xs uppercase text-muted-foreground font-semibold">
-                                <tr>
-                                    <th className="px-4 py-3">Field Name</th>
-                                    <th className="px-4 py-3">Rule Type</th>
-                                    <th className="px-4 py-3 text-right">Action</th>
+                      {rules.length > 0 && (
+                        <div className="border border-border rounded-lg overflow-hidden mt-2">
+                          <table className="w-full text-sm text-left">
+                            <thead className="bg-muted/50 text-xs uppercase text-muted-foreground font-semibold">
+                              <tr>
+                                <th className="px-4 py-3">Field Name</th>
+                                <th className="px-4 py-3">Rule Type</th>
+                                <th className="px-4 py-3 text-right">Action</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-border">
+                              {rules.map((rule, index) => (
+                                <tr key={index} className="hover:bg-muted/20">
+                                  <td className="px-4 py-2.5 font-medium">{rule.field}</td>
+                                  <td className="px-4 py-2.5 text-xs bg-slate-100 rounded inline-block m-2 px-2 font-bold">{rule.type}</td>
+                                  <td className="px-4 py-2.5 text-right">
+                                    <button type="button" onClick={() => removeRule(index)} className="text-red-500 p-1.5 hover:bg-red-50 rounded-full transition-colors"><FiTrash2 size={16} /></button>
+                                  </td>
                                 </tr>
-                                </thead>
-                                <tbody className="divide-y divide-border">
-                                {rules.map((rule, index) => (
-                                    <tr key={index} className="hover:bg-muted/20">
-                                    <td className="px-4 py-2.5 font-medium">{rule.field}</td>
-                                    <td className="px-4 py-2.5 text-xs bg-slate-100 rounded inline-block m-2 px-2 font-bold">{rule.type}</td>
-                                    <td className="px-4 py-2.5 text-right">
-                                        <button type="button" onClick={() => removeRule(index)} className="text-red-500 p-1.5 hover:bg-red-50 rounded-full transition-colors"><FiTrash2 size={16} /></button>
-                                    </td>
-                                    </tr>
-                                ))}
-                                </tbody>
-                            </table>
-                            </div>
-                        )}
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
                     </div>
 
                     {/* Right side: JSON Preview Requirement */}
                     <div className="space-y-2">
-                        <div className="bg-[#1e293b] rounded-xl p-4 h-full min-h-[150px] shadow-inner border border-slate-700">
-                            <pre className="text-indigo-300 text-[11px] leading-relaxed font-mono">
-                                {JSON.stringify(getMappedRules(), null, 2)}
-                            </pre>
-                        </div>
+                      <div className="bg-[#1e293b] rounded-xl p-4 h-full min-h-[150px] shadow-inner border border-slate-700">
+                        <pre className="text-emerald-400 text-[11px] leading-relaxed font-mono">
+                          {JSON.stringify(getMappedRules(), null, 2)}
+                        </pre>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -327,7 +427,7 @@ const DataRegistrationPage = () => {
                     <button type="submit" className="bg-[#00a65a] text-white px-8 py-3 rounded-md font-bold text-sm hover:brightness-105 cursor-pointer">
                       Register Dataset
                     </button>
-                    <button type="button" onClick={() => {setRules([]); setUpstreams([]); setDownstreams([]);}} className="bg-white border border-border text-foreground px-8 py-3 rounded-md font-bold text-sm hover:bg-muted cursor-pointer">
+                    <button type="button" onClick={() => { setRules([]); setSchema([]); }} className="bg-white border border-border text-foreground px-8 py-3 rounded-md font-bold text-sm hover:bg-muted cursor-pointer">
                       Reset
                     </button>
                   </div>

@@ -1,35 +1,33 @@
 import axios from 'axios';
 
 /**
- * Axios client configured for json-server:
- * Base URL: http://localhost:3000/api/v1
+ * Axios client configured as a constant instance.
+ * Base URL: http://localhost:8888/api/v1
  */
-export function Client() {
-  const instance = axios.create({
-    baseURL: 'http://localhost:3000/api/v1', // match your server's API_PREFIX
-    timeout: 10000,
-    headers: {
-      'Content-Type': 'application/json',
-      // Authorization: `Bearer ${token}` // uncomment if you add auth
-    },
-  });
+const apiClient = axios.create({
+  baseURL: 'http://localhost:8888/api/v1',
+  timeout: 10000,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
 
-  // Optional: basic logging interceptors
-  instance.interceptors.request.use(
-    (config) => {
-      // console.debug('[API] Request:', config.method?.toUpperCase(), config.url, config.params || config.data);
-      return config;
-    },
-    (error) => Promise.reject(error)
-  );
+// Request Interceptor
+apiClient.interceptors.request.use(
+  (config) => {
+    // Perform actions before request is sent (e.g., attach auth tokens)
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
 
-  instance.interceptors.response.use(
-    (response) => response,
-    (error) => {
-      // console.error('[API] Error:', error?.response?.status, error?.message);
-      return Promise.reject(error);
-    }
-  );
+// Response Interceptor
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    // Handle global errors (e.g., redirect to login on 401)
+    return Promise.reject(error);
+  }
+);
 
-  return instance;
-}
+export default apiClient;

@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import ReactFlow, {
     Background,
-    BackgroundVariant,
     Controls,
     MiniMap,
     applyEdgeChanges,
@@ -17,7 +16,7 @@ import Sidebar from '../components/Sidebar';
 import SidebarToggle from '../components/SidebarToggle';
 import Header from '../components/Header';
 
-// --- Custom Node Component ---
+// Custom Node Component
 const CustomNode = ({ id, data }) => {
     const isMain = id.includes('main') || data.isMain;
 
@@ -55,7 +54,7 @@ export default function LineagePage() {
     const [edges, setEdges] = useState([]);
     const [sidebarOpen, setSidebarOpen] = useState(true);
 
-    // --- UPDATED: Fetch Datasets and filter out non-existent ones ---
+    // UPDATED: Fetch Datasets and filter out non-existent ones
     useEffect(() => {
         const loadDatasets = () => {
             getDataset().then(data => {

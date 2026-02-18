@@ -1,11 +1,11 @@
 import { useState, useEffect, useMemo } from 'react';
-import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import Header from '../components/Header';
 import SidebarToggle from '../components/SidebarToggle';
 import { FiPlus, FiEye, FiTrash2, FiX, FiAlertTriangle, FiDatabase, FiShield } from 'react-icons/fi';
 import toast, { Toaster } from 'react-hot-toast';
+import apiClient from '../api/Client';
 
 const Dashboard = () => {
     const navigate = useNavigate();
@@ -23,7 +23,7 @@ const Dashboard = () => {
     useEffect(() => {
         const fetchDatasets = async () => {
             try {
-                const response = await axios.get("http://localhost:3000/api/v1/datasets");
+                const response = await apiClient.get("datasets");
                 setDatasets(response.data);
             } catch (error) {
                 console.error("Error fetching datasets:", error);
@@ -59,7 +59,7 @@ const Dashboard = () => {
         try {
             // 1. DELETE FROM BACKEND DATABASE
             // This ensures it won't show up again when you login or refresh
-            await axios.delete(`http://localhost:3000/api/v1/datasets/${datasetToDelete.id}`);
+            await apiClient.delete(`datasets/${datasetToDelete.id}`);
 
             // 2. UPDATE UI STATE
             setDatasets(datasets.filter(ds => ds.id !== datasetToDelete.id));

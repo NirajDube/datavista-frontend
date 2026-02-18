@@ -1,5 +1,5 @@
 // Import React and forwardRef to allow ref forwarding
-import React, { forwardRef } from 'react';
+import { forwardRef } from 'react';
 
 // Import NavLink from react-router-dom (renamed to avoid naming conflict)
 import { NavLink as RouterNavLink } from 'react-router-dom';

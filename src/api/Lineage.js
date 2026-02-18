@@ -1,4 +1,4 @@
-import { Client } from './Client';
+import apiClient from "./Client";
 
 /**
  * Fetch lineage for a dataset.
@@ -12,11 +12,8 @@ export async function getLineage(datasetId) {
     throw new Error('datasetId is required for getLineage');
   }
 
-  const client = Client();
   try {
-    const res = await client.get('/transformedLineage', {
-      params: { dataset_id: datasetId },
-    });
+    const res = await apiClient.get(`datasets/${datasetId}/lineages`);
 
     const api = res.data || {};
 
@@ -48,8 +45,8 @@ export async function getLineage(datasetId) {
 
 
 export function getDataset() {
-    const client = Client();
-    return client.get('/datasets')
+    
+    return apiClient.get('/datasets')
         .then(response => response.data)
         .catch(error => {
             console.error('Error fetching datasets:', error);

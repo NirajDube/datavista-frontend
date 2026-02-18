@@ -1,10 +1,10 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import Sidebar from '../components/Sidebar';
 import Header from '../components/Header';
 import SidebarToggle from '../components/SidebarToggle';
 import { getDataset } from '../api/Lineage';
-import axios from 'axios';
 import toast, { Toaster } from 'react-hot-toast';
+import apiClient from '../api/Client';
 
 function RegisterLineages() {
     const [datasetId, setDatasetId] = useState('');
@@ -18,8 +18,8 @@ function RegisterLineages() {
 
     useEffect(() => {
         getDataset().then((data) => setDatasetName(data));
-        fetch('http://localhost:3000/api/v1/organization_units')
-            .then((res) => res.json())
+        apiClient.get("organization_units")
+            .then((response) => response.data)
             .then((data) => {
                 const filteredData = data.filter(unit => unit.unit_type === 'DEPARTMENT');
                 setOrgUnits(filteredData);
@@ -46,12 +46,13 @@ function RegisterLineages() {
         const loadingToast = toast.loading('Registering lineage...');
 
         try {
-            await axios.post(`http://localhost:3000/api/v1/datasets/${datasetId}/lineages`, {
+            await apiClient.post(`datasets/${datasetId}/lineages`, {
                 upstream_dataset_id: parseInt(upstreamSource),
                 downstream_dataset_id: parseInt(downstreamTarget),
                 dataset_id: parseInt(datasetId),
                 transformation_logic: transformationLogic,
                 created_at: new Date().toISOString().replace('T', ' ').substring(0, 19),
+                owner_unit_id: parseInt(upstreamSource)
             });
             
             // Success! Update the existing loading toast
