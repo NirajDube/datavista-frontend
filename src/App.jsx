@@ -10,6 +10,7 @@ import DataRegistrationPage from './pages/DataRegistrationPage';
 import LineagePage from './pages/LineagePage'
 import NotFoundPage from './pages/NotFoundPage';
 import RegisterLineages from './pages/RegisterLineages';
+import QualityBatchList from './pages/QualityBatchList';
 
 
 /**
@@ -88,6 +89,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <RegisterLineages />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route path="/quality"
+            element={
+              <ProtectedRoute>
+                <QualityBatchList />
               </ProtectedRoute>
             }
           />

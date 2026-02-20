@@ -1,5 +1,6 @@
 import { createContext, useState, useContext, useEffect } from "react";
 import apiClient from "../api/Client";
+import axios from "axios";
 
 // We keep this internal to the file to satisfy the "only export components" rule
 const AuthContext = createContext(null);
@@ -27,7 +28,7 @@ export function AuthProvider({ children }) {
     setLoading(true);
     try {
       // Use the correct API endpoint from mock server
-      const response = await apiClient.get("users");
+      const response = await axios.get("http://localhost:3000/api/v1/users");
       const users = response.data;
 
       const foundUser = users.find(
