@@ -14,7 +14,7 @@ function NotFoundPage() {
         </p>
         <Link
           // FIXED: Changed "/login" to "/" to match your App.jsx route
-          to={isAuthenticated ? "/dashboard" : "/"} 
+          to={isAuthenticated ? "/governance" : "/"}
           className="inline-block px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition"
         >
           Go Home
