@@ -26,18 +26,40 @@ export function AuthProvider({ children }) {
   const login = async (email, password) => {
     setError(null);
     setLoading(true);
+
+    // Simulate API delay
+    await new Promise(resolve => setTimeout(resolve, 800));
+
     try {
-      // Use the correct API endpoint from mock server
-      const response = await axios.get("http://localhost:3000/api/v1/users");
-      // Handle both array response and object response with 'users' key
-      const users = Array.isArray(response.data)
-        ? response.data
-        : response.data.users || [];
+      // Mock Users since the backend doesn't have a user API yet
+      const MOCK_USERS = [
+        {
+          id: 1,
+          email: "compliance@datavista.com",
+          password: "password123",
+          first_name: "John",
+          last_name: "Doe",
+          role: "compliance_officer"
+        },
+        {
+          id: 2,
+          email: "steward@datavista.com",
+          password: "password123",
+          first_name: "Jane",
+          last_name: "Smith",
+          role: "data_steward"
+        },
+        {
+          id: 3,
+          email: "marco@ferrari.it",
+          password: "marco@123",
+          first_name: "Marco",
+          last_name: "Ferrari",
+          role: "compliance_officer"
+        }
+      ];
 
-      console.log('API Response:', response.data);
-      console.log('Users array:', users);
-
-      const foundUser = users.find(
+      const foundUser = MOCK_USERS.find(
         (u) => u.email === email && u.password === password
       );
 
@@ -45,25 +67,18 @@ export function AuthProvider({ children }) {
         throw new Error("Invalid work email or password");
       }
 
-      console.log('Found user:', foundUser);
-      console.log('User role from API:', foundUser.role);
-
       const userData = {
         ...foundUser,
         name: `${foundUser.first_name} ${foundUser.last_name}`,
-        role: foundUser.role || 'data_steward', // Ensure role is stored
+        role: foundUser.role,
         loginTime: new Date().toISOString(),
       };
-
-      console.log('User data to store:', userData);
-      console.log('Role in userData:', userData.role);
 
       setUser(userData);
       localStorage.setItem("user", JSON.stringify(userData));
       return { success: true, user: userData };
     } catch (err) {
-      // FIXED: Using 'err' so ESLint doesn't complain it is unused
-      const message = err.response?.data?.message || err.message || "Login failed";
+      const message = err.message || "Login failed";
       setError(message);
       return { success: false, error: message };
     } finally {

@@ -36,11 +36,11 @@ const ReviewPolicy = () => {
     const fetchReview = async () => {
         setLoading(true);
         try {
-            const res = await client.get(`/compliance_reviews/${reviewId}`);
+            const res = await client.get(`/compliance-reports/${reviewId}`);
             setReviewData(res.data);
             setFormData({
-                compliance_status: res.data.compliance_status === 'Pending' ? '' : res.data.compliance_status,
-                comment: res.data.comment || ''
+                compliance_status: res.data.compliance_status === 'PENDING' ? '' : res.data.compliance_status,
+                comment: res.data.review_comment || ''
             });
         } catch (err) {
             console.error('Error fetching review:', err);
@@ -57,12 +57,15 @@ const ReviewPolicy = () => {
 
         try {
             const payload = {
-                ...reviewData,
-                ...formData,
-                last_reviewed: new Date().toISOString()
+                compliance_status: formData.compliance_status.toUpperCase(),
+                comment: formData.comment
             };
 
-            await client.patch(`/compliance_reviews/${reviewId}`, payload);
+            await client.patch(`/compliance-reports/${reviewId}`, payload);
+
+            // Notify other components (Header) to refresh counters
+            window.dispatchEvent(new CustomEvent('compliance-updated'));
+
             toast.success('Review submitted successfully');
             navigate('/governance');
         } catch (err) {
@@ -109,86 +112,110 @@ const ReviewPolicy = () => {
                             </div>
 
                             <div className="p-8 space-y-8">
-                                {/* Policy Snapshot (Read-Only) */}
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-6 bg-slate-50 rounded-xl border border-slate-200">
-                                    <div>
-                                        <label className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-1">Policy Type</label>
-                                        <p className="font-semibold text-slate-700">{reviewData?.policy_type}</p>
-                                    </div>
-                                    <div>
-                                        <label className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-1">Created At</label>
-                                        <p className="font-semibold text-slate-700">{reviewData?.created_at ? new Date(reviewData.created_at).toLocaleDateString() : 'N/A'}</p>
+                                {/* Section 1: Policy Information */}
+                                <div>
+                                    <h3 className="text-xs font-black text-slate-400 uppercase tracking-[0.15em] mb-4">Metadata</h3>
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-6 bg-slate-50 rounded-xl border border-slate-200">
+                                        <div>
+                                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1">Dataset Name</label>
+                                            <p className="font-semibold text-slate-700 truncate">{reviewData?.dataset_name}</p>
+                                        </div>
+                                        <div>
+                                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1">Policy Type</label>
+                                            <p className="font-semibold text-slate-700">Encryption Policy, Retention Policy</p>
+                                        </div>
+                                        <div>
+                                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1">Created At</label>
+                                            <p className="font-semibold text-slate-700">{reviewData?.created_at ? new Date(reviewData.created_at).toLocaleString() : 'N/A'}</p>
+                                        </div>
                                     </div>
                                 </div>
 
-                                {/* Review Form */}
-                                <div className="space-y-6">
+                                {/* Section 2: Specific Policy Status Boxes */}
+                                <div className="space-y-4">
+                                    <h3 className="text-xs font-black text-slate-400 uppercase tracking-[0.15em] mb-4">Policy Enforcement</h3>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        {/* Encryption Policy Box */}
+                                        <div className={`p-6 rounded-2xl border-2 transition-all ${reviewData?.is_encrypted ? 'border-green-100 bg-green-50/40' : 'border-red-100 bg-red-50/40'}`}>
+                                            <div className="flex justify-between items-start mb-4">
+                                                <h4 className="font-bold text-slate-800">Encryption Policy</h4>
+                                                {reviewData?.is_encrypted ?
+                                                    <FiCheckCircle className="text-green-500" size={24} /> :
+                                                    <FiAlertCircle className="text-red-500" size={24} />
+                                                }
+                                            </div>
+                                            <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-lg text-xs font-black uppercase tracking-tighter ${reviewData?.is_encrypted ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                                                {reviewData?.is_encrypted ? 'Policy Applied' : 'Not Applied'}
+                                            </div>
+                                        </div>
+
+                                        {/* Retention Policy Box */}
+                                        <div className={`p-6 rounded-2xl border-2 transition-all ${reviewData?.retention_period ? 'border-green-100 bg-green-50/40' : 'border-red-100 bg-red-50/40'}`}>
+                                            <div className="flex justify-between items-start mb-4">
+                                                <h4 className="font-bold text-slate-800">Retention Policy</h4>
+                                                {reviewData?.retention_period ?
+                                                    <FiCheckCircle className="text-green-500" size={24} /> :
+                                                    <FiAlertCircle className="text-red-500" size={24} />
+                                                }
+                                            </div>
+                                            <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-lg text-xs font-black uppercase tracking-tighter ${reviewData?.retention_period ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                                                {reviewData?.retention_period ? `Policy Applied (${reviewData.retention_period})` : 'Not Applied'}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Section 3: Overall Policy Status */}
+                                <div className="p-5 bg-slate-900 rounded-2xl border border-slate-800 flex items-center justify-between shadow-xl shadow-slate-200">
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center border border-blue-500/20">
+                                            <FiShield className="text-blue-400" />
+                                        </div>
+                                        <div>
+                                            <p className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] leading-none mb-1">Calculated Status</p>
+                                            <p className="text-white font-bold">Overall Policy Integrity</p>
+                                        </div>
+                                    </div>
+                                    <span className={`px-5 py-2 rounded-xl text-sm font-black uppercase tracking-widest ${reviewData?.policy_status === 'ACTIVE' ? 'bg-green-500 text-white' : reviewData?.policy_status === 'VIOLATED' ? 'bg-red-500 text-white' : 'bg-amber-500 text-white'}`}>
+                                        {reviewData?.policy_status || 'UNDER_REVIEW'}
+                                    </span>
+                                </div>
+
+                                {/* Section 4: Compliance Assessment Form */}
+                                <div className="pt-8 border-t border-slate-100 space-y-6">
                                     <h3 className="text-lg font-bold text-slate-800 flex items-center gap-2">
-                                        <FiShield className="text-blue-600" /> Compliance Assessment
+                                        <FiActivity className="text-blue-600" /> Compliance Assesment
                                     </h3>
-                                </div>
 
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    {/* Encryption Status (Read-Only) */}
-                                    <div className="space-y-2">
-                                        <label className="text-sm font-semibold text-slate-700">Encryption Status</label>
-                                        <div className={`p-3 rounded-lg border border-slate-200 font-medium ${reviewData?.encryption_policy_status === 'ACTIVE' ? 'bg-green-50 text-green-700' :
-                                            reviewData?.encryption_policy_status === 'VIOLATED' ? 'bg-red-50 text-red-700' : 'bg-slate-50 text-slate-600'
-                                            }`}>
-                                            {reviewData?.encryption_policy_status || 'N/A'}
+                                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                                        <div className="space-y-2">
+                                            <label className="text-sm font-bold text-slate-600 flex items-center gap-2">
+                                                Compliance Status
+                                                <span className="text-red-500">*</span>
+                                            </label>
+                                            <select
+                                                value={formData.compliance_status}
+                                                onChange={(e) => setFormData({ ...formData, compliance_status: e.target.value })}
+                                                className="w-full p-4 bg-white border border-slate-200 rounded-2xl focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-semibold text-slate-700 appearance-none cursor-pointer"
+                                                style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' fill=\'none\' viewBox=\'0 0 24 24\' stroke=\'%2364748b\'%3E%3Cpath stroke-linecap=\'round\' stroke-linejoin=\'round\' stroke-width=\'2\' d=\'M19 9l-7 7-7-7\'/%3E%3C/svg%3E")', backgroundRepeat: 'no-repeat', backgroundPosition: 'right 1rem center', backgroundSize: '1.5em' }}
+                                                required
+                                            >
+                                                <option value="" disabled>Record your decision</option>
+                                                <option value="COMPLIANT">Compliant</option>
+                                                <option value="NON_COMPLIANT">Non-Compliant</option>
+                                            </select>
+                                        </div>
+
+                                        <div className="space-y-2">
+                                            <label className="text-sm font-bold text-slate-600">Review Comments</label>
+                                            <textarea
+                                                value={formData.comment}
+                                                onChange={(e) => setFormData({ ...formData, comment: e.target.value })}
+                                                className="w-full p-4 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all min-h-[120px] text-slate-600 font-medium leading-relaxed"
+                                                placeholder="Please provide justification for your compliance decision..."
+                                            />
                                         </div>
                                     </div>
-
-                                    {/* Retention Status (Read-Only) */}
-                                    <div className="space-y-2">
-                                        <label className="text-sm font-semibold text-slate-700">Retention Status</label>
-                                        <div className={`p-3 rounded-lg border border-slate-200 font-medium ${reviewData?.retention_policy_status === 'ACTIVE' ? 'bg-green-50 text-green-700' :
-                                            reviewData?.retention_policy_status === 'VIOLATED' ? 'bg-red-50 text-red-700' : 'bg-slate-50 text-slate-600'
-                                            }`}>
-                                            {reviewData?.retention_policy_status || 'N/A'}
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* Overall Compliance */}
-                                <div className="space-y-3 pt-4 border-t border-slate-100">
-                                    <label className="text-sm font-semibold text-slate-700 block">Overall Compliance Decision</label>
-                                    <div className="flex gap-4">
-                                        <button
-                                            type="button"
-                                            onClick={() => setFormData({ ...formData, compliance_status: 'Compliant' })}
-                                            className={`flex-1 p-4 rounded-xl border-2 transition-all flex items-center justify-center gap-2 font-bold ${formData.compliance_status === 'Compliant'
-                                                ? 'border-green-500 bg-green-50 text-green-700 shadow-sm'
-                                                : 'border-slate-200 hover:border-slate-300 text-slate-500'
-                                                }`}
-                                        >
-                                            <FiCheckCircle size={20} className={formData.compliance_status === 'Compliant' ? 'opacity-100' : 'opacity-50'} />
-                                            Compliant
-                                        </button>
-
-                                        <button
-                                            type="button"
-                                            onClick={() => setFormData({ ...formData, compliance_status: 'Non-Compliant' })}
-                                            className={`flex-1 p-4 rounded-xl border-2 transition-all flex items-center justify-center gap-2 font-bold ${formData.compliance_status === 'Non-Compliant'
-                                                ? 'border-red-500 bg-red-50 text-red-700 shadow-sm'
-                                                : 'border-slate-200 hover:border-slate-300 text-slate-500'
-                                                }`}
-                                        >
-                                            <FiAlertCircle size={20} className={formData.compliance_status === 'Non-Compliant' ? 'opacity-100' : 'opacity-50'} />
-                                            Non-Compliant
-                                        </button>
-                                    </div>
-                                </div>
-
-                                {/* Comments */}
-                                <div className="space-y-2">
-                                    <label className="text-sm font-semibold text-slate-700">Review Comments</label>
-                                    <textarea
-                                        value={formData.comment}
-                                        onChange={(e) => setFormData({ ...formData, comment: e.target.value })}
-                                        className="w-full p-4 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 min-h-[120px]"
-                                        placeholder="Add details about your decision..."
-                                    />
                                 </div>
                             </div>
 

@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
 
-const API_BASE_URL = 'http://localhost:3000/api/v1';
+const API_BASE_URL = 'http://localhost:8081/api/v1';
 
 function Header({ searchValue, onSearchChange, searchPlaceholder, hideSearch }) {
   const { user, logout } = useAuth();
@@ -25,9 +25,9 @@ function Header({ searchValue, onSearchChange, searchPlaceholder, hideSearch }) 
 
   const fetchViolationCount = async () => {
     try {
-      const response = await axios.get(`${API_BASE_URL}/compliance_reviews`);
+      const response = await axios.get(`${API_BASE_URL}/compliance-reports`);
       const reviews = response.data || [];
-      const violations = reviews.filter(r => r.policy_status === 'Violated');
+      const violations = reviews.filter(r => r.policy_status === 'VIOLATED');
       setViolationCount(violations.length);
     } catch (error) {
       console.error('Error fetching violation count:', error);
