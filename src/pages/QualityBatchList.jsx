@@ -42,7 +42,7 @@ const QualityBatchList = () => {
                 <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
                   type="text"
-                  placeholder="Search datasets..."
+                  placeholder="Search in quality tables..."
                   className="w-full pl-11 pr-4 py-2.5 border border-slate-100 rounded-xl text-sm outline-none focus:border-blue-500 shadow-sm bg-white"
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
