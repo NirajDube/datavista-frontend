@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { FiGrid, FiDatabase, FiCheckCircle, FiGitBranch, FiShield, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import { SiLineageos } from "react-icons/si";
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import logo from '../assets/logo.png';
 import smallLogo from '../assets/head-logo.png'
 
+// Governance Navigation Items (all roles see the same items)
 const navItems = [
   { id: 'dashboard', label: 'Dashboard', icon: <FiGrid size={22} />, path: '/dashboard' },
   { id: 'register', label: 'Register Dataset', icon: <FiDatabase size={22} />, path: '/register' },
@@ -12,6 +14,7 @@ const navItems = [
   { id: 'lineage', label: 'Data Lineage', icon: <FiGitBranch size={22} />, path: '/lineage' },
   { id: 'quality', label: 'Data Quality', icon: <FiCheckCircle size={22} />, path: '/quality' },
 ];
+
 
 function Sidebar({ isOpen, onClose }) {
   const [isCollapsed, setIsCollapsed] = useState(false);

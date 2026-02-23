@@ -1,7 +1,11 @@
+// GOVERNANCE-ONLY APP
+
+import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { Toaster } from 'react-hot-toast';
 
-// Import your Pages/Components
+// Pages
 import LoginPage from './pages/LoginPage';
 // IMPORT FOR NEW USER REGISTRATION
 import RegisterPage from './pages/RegisterNewDataSteward';
@@ -9,6 +13,10 @@ import DataStewardDashboard from './pages/DataStewardDashboard';
 import DataRegistrationPage from './pages/DataRegistrationPage';
 import LineagePage from './pages/LineagePage'
 import NotFoundPage from './pages/NotFoundPage';
+
+// Governance Pages
+import ComplianceDashboard from './pages/ComplianceDashboard';
+import ReviewPolicy from './pages/ReviewPolicy';
 import RegisterLineages from './pages/RegisterLineages';
 import QualityBatchList from './pages/QualityBatchList';
 import DataQualityDashboard from './pages/DataQualityDashboard';
@@ -16,13 +24,11 @@ import DataQualityDashboard from './pages/DataQualityDashboard';
 
 /**
  * ProtectedRoute Component
- * This component wraps any route that requires a user to be logged in.
- * If the user is not authenticated, it redirects them to the Login page.
+ * Redirects unauthenticated users to the Login page.
  */
 const ProtectedRoute = ({ children }) => {
   const { user, loading } = useAuth();
 
-  // While checking the authentication status (localStorage/Axios), show a loader
   if (loading) {
     return (
       <div className="h-screen w-full flex items-center justify-center bg-slate-50 font-inter">
@@ -34,12 +40,10 @@ const ProtectedRoute = ({ children }) => {
     );
   }
 
-  // If no user is logged in, redirect to the Login page
   if (!user) {
     return <Navigate to="/" replace />;
   }
 
-  // If user exists, render the requested page
   return children;
 };
 
@@ -47,8 +51,9 @@ function App() {
   return (
     <AuthProvider>
       <Router>
+        <Toaster position="top-right" />
         <Routes>
-          {/* Public Route: Login Page */}
+          {/* Public Route */}
           <Route path="/" element={<LoginPage />} />
 
           {/* Protected Routes: 
@@ -63,6 +68,7 @@ function App() {
             element={<RegisterPage />} 
           />
           
+          {/* Governance Routes */}
           <Route
             path="/dashboard"
             element={
@@ -90,6 +96,7 @@ function App() {
           />
 
           <Route path="/register-lineage"
+            path="/governance"
             element={
               <ProtectedRoute>
                 <RegisterLineages />
@@ -97,6 +104,8 @@ function App() {
             }
           />
 
+          <Route
+            path="/review-policy"
           <Route path="/quality"
             element={
               <ProtectedRoute>
@@ -116,6 +125,12 @@ function App() {
           />
 
           {/* 404 & Fallback Redirects */}
+                <ReviewPolicy />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* 404 & Fallback */}
           <Route path="/404" element={<NotFoundPage />} />
           <Route path="*" element={<Navigate to="/404" replace />} />
         </Routes>
@@ -125,3 +140,4 @@ function App() {
 }
 
 export default App;
+

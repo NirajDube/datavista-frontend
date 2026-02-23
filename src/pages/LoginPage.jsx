@@ -15,13 +15,7 @@ const LoginPage = () => {
     // result will now be based on axios response from mock server
     const result = await login(formData.email, formData.password);
     if (result.success) {
-      // Route based on user role
-      const userRole = result.user?.role || 'data_steward';
-      if (userRole === 'compliance_officer') {
-        navigate('/compliance-dashboard');
-      } else {
-        navigate('/dashboard');
-      }
+      navigate('/governance');
     }
   };
 
