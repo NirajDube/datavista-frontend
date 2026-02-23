@@ -1,13 +1,12 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FiMail, FiLock, FiEye, FiEyeOff, FiArrowRight, FiUser, FiPhone, FiBriefcase, FiChevronDown } from 'react-icons/fi';
-import logo from '../assets/logo.png'; 
+import logo from '../assets/logo.png';
+import axios from 'axios';
 
 const RegisterPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
   const dropdownRef = useRef(null);
   const navigate = useNavigate();
 
@@ -25,7 +24,7 @@ const RegisterPage = () => {
     lastName: '',
     username: '',
     countryCode: '+91',
-    phone: '',
+    phoneNumber: '',
     email: '',
     organization: '',
     password: ''
@@ -43,7 +42,7 @@ const RegisterPage = () => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    if (name === 'phone') {
+    if (name === 'phoneNumber') {
       const onlyNums = value.replace(/[^0-9]/g, '');
       if (onlyNums.length <= 10) {
         setFormData({ ...formData, [name]: onlyNums });
@@ -54,6 +53,27 @@ const RegisterPage = () => {
   };
 
   const currentCountry = countryData.find(c => c.code === formData.countryCode);
+
+  // send api request to backend api to create a new user with the formData, then navigate to login page on success
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    // api endpoint: POST http://localhost:9090/api/v1/auth/register
+
+    const payload = {
+      ...formData,
+      role: 'DATA_STEWARD'
+    };
+
+    try {
+      const response = await axios.post('http://localhost:9090/api/v1/auth/register', payload);
+      if (response.status === 201) {
+        navigate('/');
+      }
+    } catch (error) {
+      console.log(payload);
+      console.error('Registration error:', error);
+    }
+  };
 
   return (
     <div className="min-h-screen w-full bg-[#f1f5f9] font-inter flex items-center justify-center p-4 md:p-8 relative">
@@ -68,7 +88,7 @@ const RegisterPage = () => {
         </div>
 
         <div className="bg-white border border-slate-100 rounded-[32px] shadow-2xl overflow-hidden">
-          <form className="p-6 md:p-8 space-y-5" onSubmit={(e) => e.preventDefault()}>
+          <form autoComplete='off' className="p-6 md:p-8 space-y-5" onSubmit={(e) => e.preventDefault()}>
             
             {/* Row 1: First & Last Name */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -146,9 +166,9 @@ const RegisterPage = () => {
                 <div className="relative flex-1">
                   <FiPhone className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" size={18} />
                   <input
-                    type="tel" name="phone" required placeholder="10-digit number"
+                    type="tel" name="phoneNumber" required placeholder="10-digit number"
                     className="w-full h-12 pl-12 bg-slate-50/50 border border-slate-200 rounded-xl outline-none focus:border-[#00a65a] text-sm"
-                    value={formData.phone} onChange={handleChange}
+                    value={formData.phoneNumber} onChange={handleChange}
                   />
                 </div>
               </div>
@@ -197,6 +217,7 @@ const RegisterPage = () => {
             </div>
 
             <button
+              onClick={handleSubmit}
               type="submit"
               className="w-full bg-[#00a65a] hover:bg-emerald-600 text-white py-4 mt-2 rounded-xl font-bold text-sm shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2"
             >

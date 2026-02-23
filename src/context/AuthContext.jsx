@@ -2,19 +2,28 @@ import { createContext, useState, useContext, useEffect } from "react";
 import apiClient from "../api/Client";
 import axios from "axios";
 
-// We keep this internal to the file to satisfy the "only export components" rule
 const AuthContext = createContext(null);
+
+// API Base URL - update this to your Spring Boot server address
+const API_BASE_URL = "http://localhost:9090/api/v1/auth";
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  // 1. Session Restoration: Check localStorage on app load
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
     if (storedUser) {
       try {
-        setUser(JSON.parse(storedUser));
+        const parsedUser = JSON.parse(storedUser);
+        setUser(parsedUser);
+        
+        // Re-attach token to axios default headers for all future requests
+        if (parsedUser.token) {
+          axios.defaults.headers.common['Authorization'] = `Bearer ${parsedUser.token}`;
+        }
       } catch (e) {
         console.error("Session restore failed", e);
         localStorage.removeItem("user");
@@ -23,34 +32,41 @@ export function AuthProvider({ children }) {
     setLoading(false);
   }, []);
 
+  /**
+   * Login using Email and Password
+   * Backend endpoint: POST /api/v1/auth/login
+   */
   const login = async (email, password) => {
     setError(null);
     setLoading(true);
     try {
-      // Use the correct API endpoint from mock server
-      const response = await axios.get("http://localhost:3000/api/v1/users");
-      const users = response.data;
+      // Send POST request with email/password payload
+      const response = await axios.post("http://localhost:9090/api/v1/auth/login", {
+        email,
+        password,
+      });
 
-      const foundUser = users.find(
-        (u) => u.email === email && u.password === password
-      );
+      // Your IdentityService returns a raw JWT string
+      const token = response.data;
 
-      if (!foundUser) {
-        throw new Error("Invalid work email or password");
-      }
-
+      // Create user session object
+      // Note: You might want to decode the JWT here to get the actual name/role
       const userData = {
-        ...foundUser,
-        name: `${foundUser.first_name} ${foundUser.last_name}`,
-        role: foundUser.role || 'data_steward', // Ensure role is stored
+        email: email,
+        token: token,
         loginTime: new Date().toISOString(),
       };
 
+      // Set global axios header
+      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+
+      // Persist and update state
       setUser(userData);
       localStorage.setItem("user", JSON.stringify(userData));
+
       return { success: true, user: userData };
     } catch (err) {
-      // FIXED: Using 'err' so ESLint doesn't complain it is unused
+      // Capture the specific error message from Spring Boot (ResponseStatusException)
       const message = err.response?.data?.message || err.message || "Login failed";
       setError(message);
       return { success: false, error: message };
@@ -62,6 +78,8 @@ export function AuthProvider({ children }) {
   const logout = () => {
     setUser(null);
     setError(null);
+    // Clear token from headers and storage
+    delete axios.defaults.headers.common['Authorization'];
     localStorage.removeItem("user");
   };
 
@@ -78,7 +96,6 @@ export function AuthProvider({ children }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   const context = useContext(AuthContext);
   if (!context) {

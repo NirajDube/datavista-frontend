@@ -45,7 +45,7 @@ function Header({ searchQuery, setSearchQuery }) {
 
         />
 
-        {/* --- OPTIONAL: CLEAR BUTTON --- */}
+        {/* CLEAR BUTTON */}
         {searchQuery && (
           <button
             onClick={() => setSearchQuery("")}

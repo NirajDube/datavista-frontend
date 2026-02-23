@@ -1,9 +1,12 @@
 import axios from 'axios';
 
-/**
- * Axios client configured as a constant instance.
- * Base URL: http://localhost:8888/api/v1
- */
+/*
+    Base configuration for API client
+    This endpoint can be swithed to the mock server or real backend as needed
+    For mock server: localhost:3000/api/v1
+    For real backend: localhost:8888/api/v1
+*/
+
 const apiClient = axios.create({
   baseURL: 'http://localhost:8888/api/v1',
   timeout: 10000,
@@ -12,20 +15,16 @@ const apiClient = axios.create({
   },
 });
 
-// Request Interceptor
 apiClient.interceptors.request.use(
   (config) => {
-    // Perform actions before request is sent (e.g., attach auth tokens)
     return config;
   },
   (error) => Promise.reject(error)
 );
 
-// Response Interceptor
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    // Handle global errors (e.g., redirect to login on 401)
     return Promise.reject(error);
   }
 );

@@ -78,21 +78,23 @@ const LoginPage = () => {
 
             <button
               type="submit" disabled={loading}
-              className="w-full bg-[#00a65a] hover:bg-emerald-600 text-white py-4 rounded-xl font-bold text-sm shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2"
+              className="cursor-pointer w-full bg-[#00a65a] hover:bg-emerald-600 text-white py-4 rounded-xl font-bold text-sm shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2"
             >
               {loading ? "Authenticating..." : <>Log In <FiArrowRight /></>}
             </button>
 
-            <p className="text-sm text-slate-500 font-medium">
-              New Data Steward?{' '}
-            <button
-            type="button"
-            onClick={() => navigate('/new-steward')} // ✅ CHANGE 2: Match the unique path
-            className="text-[#00a65a] hover:text-emerald-700 font-bold hover:underline"
-            >
-              Register here
-          </button>
-          </p>
+            <div className='flex item-center justify-center'>
+              <p className="text-sm text-slate-500 font-medium">
+                New Data Steward?{' '}
+                <button
+                  type="button"
+                  onClick={() => navigate('/new-steward')}
+                  className="text-[#00a65a] hover:text-emerald-700 font-bold hover:underline cursor-pointer transition"
+                >
+                  Register here
+                </button>
+              </p>
+            </div>
           </form>
         </div>
       </div>
