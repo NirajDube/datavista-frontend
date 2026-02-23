@@ -7,11 +7,19 @@ import { Toaster } from 'react-hot-toast';
 
 // Pages
 import LoginPage from './pages/LoginPage';
+// IMPORT FOR NEW USER REGISTRATION
+import RegisterPage from './pages/RegisterNewDataSteward';
+import DataStewardDashboard from './pages/DataStewardDashboard';
+import DataRegistrationPage from './pages/DataRegistrationPage';
+import LineagePage from './pages/LineagePage'
 import NotFoundPage from './pages/NotFoundPage';
 
 // Governance Pages
 import ComplianceDashboard from './pages/ComplianceDashboard';
 import ReviewPolicy from './pages/ReviewPolicy';
+import RegisterLineages from './pages/RegisterLineages';
+import QualityBatchList from './pages/QualityBatchList';
+import DataQualityDashboard from './pages/DataQualityDashboard';
 
 
 /**
@@ -48,20 +56,75 @@ function App() {
           {/* Public Route */}
           <Route path="/" element={<LoginPage />} />
 
+          {/* Protected Routes: 
+              These will only open if a user from your users.json 
+              successfully logs in via the AuthContext.
+          */}
+
+          {/* ✅ FIXED: Use /signup for the USER registration form. 
+              This is NOT protected, so it won't redirect to login. */}
+          <Route 
+            path="/new-steward"
+            element={<RegisterPage />} 
+          />
+          
           {/* Governance Routes */}
           <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <DataStewardDashboard />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/register"
+            element={
+              <ProtectedRoute>
+                <DataRegistrationPage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route path="/lineage"
+            element={
+              <ProtectedRoute>
+                <LineagePage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route path="/register-lineage"
             path="/governance"
             element={
               <ProtectedRoute>
-                <ComplianceDashboard />
+                <RegisterLineages />
               </ProtectedRoute>
             }
           />
 
           <Route
             path="/review-policy"
+          <Route path="/quality"
             element={
               <ProtectedRoute>
+                <QualityBatchList />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Data Quality Dashboard */}  
+           <Route
+            path="/quality/:datasetId/:jobId"
+            element={
+              <ProtectedRoute>
+                <DataQualityDashboard />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* 404 & Fallback Redirects */}
                 <ReviewPolicy />
               </ProtectedRoute>
             }

@@ -1,5 +1,4 @@
-// NEW CODE 1 :-  RESPONSIVE
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { FiMail, FiLock, FiEye, FiEyeOff, FiArrowRight } from 'react-icons/fi';
@@ -73,10 +72,23 @@ const LoginPage = () => {
 
             <button
               type="submit" disabled={loading}
-              className="w-full bg-[#00a65a] hover:bg-emerald-600 text-white py-4 rounded-xl font-bold text-sm shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2"
+              className="cursor-pointer w-full bg-[#00a65a] hover:bg-emerald-600 text-white py-4 rounded-xl font-bold text-sm shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2"
             >
-              {loading ? "Authenticating..." : <>LogIn <FiArrowRight /></>}
+              {loading ? "Authenticating..." : <>Log In <FiArrowRight /></>}
             </button>
+
+            <div className='flex item-center justify-center'>
+              <p className="text-sm text-slate-500 font-medium">
+                New Data Steward?{' '}
+                <button
+                  type="button"
+                  onClick={() => navigate('/new-steward')}
+                  className="text-[#00a65a] hover:text-emerald-700 font-bold hover:underline cursor-pointer transition"
+                >
+                  Register here
+                </button>
+              </p>
+            </div>
           </form>
         </div>
       </div>

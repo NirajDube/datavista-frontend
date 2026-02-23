@@ -1,13 +1,18 @@
-// NEW CODE 1:- RESPONSIVE
-import React, { useState } from 'react';
-import { FiShield, FiChevronLeft, FiChevronRight, FiFileText } from 'react-icons/fi';
+import { useState } from 'react';
+import { FiGrid, FiDatabase, FiCheckCircle, FiGitBranch, FiShield, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
+import { SiLineageos } from "react-icons/si";
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import logo from '../assets/logo.png';
+import smallLogo from '../assets/head-logo.png'
 
 // Governance Navigation Items (all roles see the same items)
 const navItems = [
-  { id: 'governance', label: 'Compliance Dashboard', icon: <FiShield size={22} />, path: '/governance' },
+  { id: 'dashboard', label: 'Dashboard', icon: <FiGrid size={22} />, path: '/dashboard' },
+  { id: 'register', label: 'Register Dataset', icon: <FiDatabase size={22} />, path: '/register' },
+  { id: 'registerLineage', label: 'Register Lineage', icon: <SiLineageos size={22} />, path: '/register-lineage' },
+  { id: 'lineage', label: 'Data Lineage', icon: <FiGitBranch size={22} />, path: '/lineage' },
+  { id: 'quality', label: 'Data Quality', icon: <FiCheckCircle size={22} />, path: '/quality' },
 ];
 
 
@@ -40,8 +45,8 @@ function Sidebar({ isOpen, onClose }) {
         <div className={`pt-5 pb-6 flex items-center transition-all duration-300 ${isCollapsed ? 'justify-center' : 'px-8'}`}>
           {isCollapsed ? (
             /* DV Icon for Collapsed Mode */
-            <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center text-white font-black text-xl shadow-lg shadow-blue-900/40">
-              DV
+            <div>
+              <img src={smallLogo} alt="" className='h-12 w-12' />
             </div>
           ) : (
             /* Full Logo for Expanded Mode - Increased size */
@@ -58,6 +63,7 @@ function Sidebar({ isOpen, onClose }) {
           {navItems.map((item) => (
             <button
               key={item.id}
+              alt={item.label}
               onClick={() => { navigate(item.path); if (window.innerWidth < 1024) onClose(); }}
               className={`flex items-center gap-4 w-full p-4 rounded-xl transition-all relative group cursor-pointer
                 ${location.pathname === item.path ? 'bg-blue-600 text-white shadow-lg shadow-blue-900/20' : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'}
@@ -66,12 +72,7 @@ function Sidebar({ isOpen, onClose }) {
               <span className="shrink-0">{item.icon}</span>
               {!isCollapsed && <span className="font-bold text-[15px] tracking-wide whitespace-nowrap">{item.label}</span>}
 
-              {/* Tooltip for collapsed mode */}
-              {isCollapsed && (
-                <div className="absolute left-full ml-4 px-3 py-2 bg-slate-800 text-white text-[10px] rounded-md opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity whitespace-nowrap z-[100] font-bold uppercase tracking-tighter">
-                  {item.label}
-                </div>
-              )}
+
             </button>
           ))}
         </nav>

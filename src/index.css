@@ -246,15 +246,18 @@ body {
 
 /* Form controls and buttons */
 .search-input {
-  display: block;
   width: 100%;
   background-color: hsl(var(--card));
-  border: 1px solid hsl(var(--border));
   border-radius: 0.5rem;
   padding: 0.75rem 1rem;
   padding-left: 3rem;
   font-size: 0.875rem;
   transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+input {
+  border: 2px solid #dddddd;
+  border-color: #cecece;
 }
 
 /* Hide placeholder text on media query */
@@ -338,4 +341,41 @@ body {
 
 .cursor-lineage {
   cursor: url("./assets/arrow-cursor.svg") 12 12, auto;
+}
+
+.custom-select {
+  position: relative;
+}
+
+select {
+  border: 2px solid #dddddd;
+  padding: 10px;
+  transition: 0.4s;
+}
+select,
+::picker(select) {
+  appearance: base-select;
+}
+
+select::picker-icon {
+  color: #999999;
+  transition: 0.4s rotate;
+}
+
+select:open::picker-icon {
+  rotate: 180deg;
+}
+
+option {
+  display: flex;
+  justify-content: flex-start;
+  gap: 20px;
+
+  border-bottom: 2px solid #cecece;
+  padding: 10px;
+  transition: 0.4s;
+}
+
+option:first-of-type {
+  border-radius: 8px 8px 0 0;
 }

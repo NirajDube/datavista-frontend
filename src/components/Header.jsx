@@ -1,66 +1,60 @@
-import { useState, useEffect } from 'react';
-import { FiSearch, FiAlertCircle } from 'react-icons/fi';
+import { FiSearch, FiX } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import axios from 'axios';
+import { useEffect, useRef } from 'react';
 
-const API_BASE_URL = 'http://localhost:8081/api/v1';
-
-function Header({ searchValue, onSearchChange, searchPlaceholder, hideSearch }) {
+function Header({ searchQuery, setSearchQuery }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const [violationCount, setViolationCount] = useState(0);
+  const inputRef = useRef(null);
 
-  // Fetch violation count for compliance officers
   useEffect(() => {
-    if (user?.role === 'compliance_officer') {
-      fetchViolationCount();
-    }
+    // Auto-focus the search input when the header mounts
+    if (location.pathname === '/dashboard' && inputRef.current) {
+      inputRef.current.focus();
+    } 
+  }, []);
 
-    // Re-fetch when a review is edited in the dashboard
-    const handler = () => fetchViolationCount();
-    window.addEventListener('compliance-updated', handler);
-    return () => window.removeEventListener('compliance-updated', handler);
-  }, [user]);
-
-  const fetchViolationCount = async () => {
-    try {
-      const response = await axios.get(`${API_BASE_URL}/compliance-reports`);
-      const reviews = response.data || [];
-      const violations = reviews.filter(r => r.policy_status === 'VIOLATED');
-      setViolationCount(violations.length);
-    } catch (error) {
-      console.error('Error fetching violation count:', error);
-    }
-  };
 
   const handleLogout = () => {
-    // 1. Clear the authentication state and localStorage
     logout();
-    // 2. Redirect the user to the login route
     navigate('/');
   };
 
-
+  const handleInputFocus = () => {
+    navigate('/dashboard');
+  };
 
   return (
-    <header className={`flex w-full gap-6 py-6 px-6 bg-background ${hideSearch ? 'justify-end' : 'justify-between'}`} style={{ borderBottom: '1px solid #e2e8f0', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
-      {/* Search Bar Section - Conditionally rendered */}
-      {!hideSearch && (
-        <div className="flex w-full border border-input rounded-md relative">
-          <FiSearch
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground"
-            size={20}
-          />
-          <input
-            type="text"
-            value={searchValue || ''}
-            onChange={onSearchChange}
-            placeholder={searchPlaceholder || "Search..."}
-            className="search-input"
-          />
-        </div>
-      )}
+    <header className="flex w-full justify-between gap-6 py-4 px-6 bg-background">
+      {/* Search Bar Section */}
+      <div className="flex w-full border-input rounded-md relative max-w-2xl">
+        <FiSearch
+          className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground opacity-50"
+          size={20}
+        />
+        <input
+          ref={inputRef}
+          type="text"
+          placeholder="Search datasets, domains, or classifications..."
+          className="search-input w-full pl-12 pr-10 py-2 outline-none bg-transparent"
+
+          value={searchQuery || ""}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          onFocus={handleInputFocus}
+
+        />
+
+        {/* CLEAR BUTTON */}
+        {searchQuery && (
+          <button
+            onClick={() => setSearchQuery("")}
+            className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <FiX size={16} />
+          </button>
+        )}
+      </div>
 
       {/* User Actions Section */}
       <div className="flex items-center gap-4 min-w-max">
@@ -87,9 +81,8 @@ function Header({ searchValue, onSearchChange, searchPlaceholder, hideSearch }) 
           {user ? `${user.name} (${user.role === 'compliance_officer' ? 'Compliance Officer' : 'Data Steward'})` : 'Loading...'}
         </span>
 
-        {/* Logout Button - Always Visible */}
         <button
-          className="logout-btn cursor-pointer transition-colors flex items-center gap-2"
+          className="logout-btn cursor-pointer transition-colors bg-red-500 text-white px-4 py-1.5 rounded-lg hover:bg-red-600 font-semibold text-sm"
           onClick={handleLogout}
           title="Sign out of Datavista"
         >
