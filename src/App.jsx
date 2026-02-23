@@ -4,7 +4,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 // Import your Pages/Components
 import LoginPage from './pages/LoginPage';
 // IMPORT FOR NEW USER REGISTRATION
-import RegisterPage from './pages/RegisterPage';
+import RegisterPage from './pages/RegisterNewDataSteward';
 import DataStewardDashboard from './pages/DataStewardDashboard';
 import DataRegistrationPage from './pages/DataRegistrationPage';
 import LineagePage from './pages/LineagePage'
@@ -56,7 +56,10 @@ function App() {
 
           {/* ✅ FIXED: Use /signup for the USER registration form. 
               This is NOT protected, so it won't redirect to login. */}
-          <Route path="/new-steward" element={<RegisterPage />} />
+          <Route 
+            path="/new-steward"
+            element={<RegisterPage />} 
+          />
           
           <Route
             path="/dashboard"

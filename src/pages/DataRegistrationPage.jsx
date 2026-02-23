@@ -205,7 +205,10 @@ const DataRegistrationPage = () => {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   <div className="space-y-2">
                     <label className="block text-xs font-bold text-slate-700 mb-2 uppercase">Owner <Required /></label>
-                    <select name="owner_unit_id" value={formData.owner_unit_id} onChange={handleInputChange} className="search-input !pl-4 cursor-pointer">
+                    <select name="owner_unit_id"
+                            value={formData.owner_unit_id}
+                            onChange={handleInputChange}
+                            className="search-input !pl-4 cursor-pointer">
                       <option value="">-- Select Owner --</option>
                       <option value="1">Ferrari</option>
                     </select>
