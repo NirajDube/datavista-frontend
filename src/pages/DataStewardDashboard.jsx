@@ -58,7 +58,7 @@ const Dashboard = () => {
 
         try {
             // 1. DELETE FROM BACKEND DATABASE
-            // This ensures it won't show up again when you login or refresh
+            // This ensures it won't show up again when login or refresh
             await apiClient.delete(`datasets/${datasetToDelete.id}`);
 
             // 2. UPDATE UI STATE

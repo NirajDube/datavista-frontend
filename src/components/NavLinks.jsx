@@ -1,7 +1,4 @@
-// Import React and forwardRef to allow ref forwarding
 import { forwardRef } from 'react';
-
-// Import NavLink from react-router-dom (renamed to avoid naming conflict)
 import { NavLink as RouterNavLink } from 'react-router-dom';
 
 // Utility function to conditionally join class names
@@ -16,6 +13,7 @@ import { cn } from '@/lib/utils';
  * - Work nicely with Tailwind CSS
  * - Forward refs to the underlying <a> element
  */
+
 const NavLink = forwardRef(
   (
     {

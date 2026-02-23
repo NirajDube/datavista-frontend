@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FiMail, FiLock, FiEye, FiEyeOff, FiArrowRight, FiUser, FiPhone, FiBriefcase, FiChevronDown } from 'react-icons/fi';
 import logo from '../assets/logo.png'; 
@@ -6,8 +6,6 @@ import logo from '../assets/logo.png';
 const RegisterPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
   const dropdownRef = useRef(null);
   const navigate = useNavigate();
 
@@ -68,7 +66,7 @@ const RegisterPage = () => {
         </div>
 
         <div className="bg-white border border-slate-100 rounded-[32px] shadow-2xl overflow-hidden">
-          <form className="p-6 md:p-8 space-y-5" onSubmit={(e) => e.preventDefault()}>
+          <form autoComplete='off' className="p-6 md:p-8 space-y-5" onSubmit={(e) => e.preventDefault()}>
             
             {/* Row 1: First & Last Name */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

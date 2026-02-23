@@ -2,11 +2,12 @@ import apiClient from "./Client";
 
 /**
  * Fetch lineage for a dataset.
- * Server endpoint (from your code): GET /api/v1/lineage?dataset_id=<id>
+ * Server endpoint: GET /api/v1/datasets/{datasetId}/lineages
  *
  * @param {number|string} datasetId
  * @returns {Promise<{nodes: Array, edges: Array, upstream?: Array, downstream?: Array}>}
- */
+ **/
+
 export async function getLineage(datasetId) {
   if (!datasetId && datasetId !== 0) {
     throw new Error('datasetId is required for getLineage');
@@ -17,13 +18,11 @@ export async function getLineage(datasetId) {
 
     const api = res.data || {};
 
-    // --- Normalize duplicates (your sample shows repeated up-5 node/edge) ---
     const nodeMap = new Map();
     (api.nodes ?? []).forEach((n) => {
       if (!nodeMap.has(n.id)) nodeMap.set(n.id, n);
     });
 
-    // Deduplicate edges by source-target pair
     const edgeKey = (e) => `${e.source}::${e.target}`;
     const edgeMap = new Map();
     (api.edges ?? []).forEach((e) => {

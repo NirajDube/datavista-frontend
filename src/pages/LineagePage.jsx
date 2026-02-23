@@ -54,7 +54,7 @@ export default function LineagePage() {
     const [edges, setEdges] = useState([]);
     const [sidebarOpen, setSidebarOpen] = useState(true);
 
-    // UPDATED: Fetch Datasets and filter out non-existent ones
+    // Fetch Datasets and filter out non-existent ones
     useEffect(() => {
         const loadDatasets = () => {
             getDataset().then(data => {
@@ -71,7 +71,7 @@ export default function LineagePage() {
 
         loadDatasets();
 
-        // Optional: Re-fetch when window regains focus to catch deletions from other tabs
+        // Re-fetch when window regains focus to catch deletions from other tabs
         window.addEventListener('focus', loadDatasets);
         return () => window.removeEventListener('focus', loadDatasets);
     }, [datasetId]);
@@ -131,6 +131,10 @@ export default function LineagePage() {
     const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
     const closeSidebar = () => setSidebarOpen(false);
 
+
+    /*
+        When datasetId is selected but no lineage is found 
+    */
     return (
         <div className="flex min-h-screen w-screen bg-[#f8fafc]">
             <Sidebar isOpen={sidebarOpen} onClose={closeSidebar} />

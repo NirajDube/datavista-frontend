@@ -27,7 +27,7 @@ export function AuthProvider({ children }) {
     setLoading(true);
     try {
       // Use the correct API endpoint from mock server
-      const response = await apiClient.get("users");
+      const response = await apiClient.get("/auth/login");
       const users = response.data;
 
       const foundUser = users.find(
@@ -41,7 +41,7 @@ export function AuthProvider({ children }) {
       const userData = {
         ...foundUser,
         name: `${foundUser.first_name} ${foundUser.last_name}`,
-        role: foundUser.role || 'data_steward', // Ensure role is stored
+        role: foundUser.role || 'data_steward',
         loginTime: new Date().toISOString(),
       };
 
@@ -49,7 +49,6 @@ export function AuthProvider({ children }) {
       localStorage.setItem("user", JSON.stringify(userData));
       return { success: true, user: userData };
     } catch (err) {
-      // FIXED: Using 'err' so ESLint doesn't complain it is unused
       const message = err.response?.data?.message || err.message || "Login failed";
       setError(message);
       return { success: false, error: message };

@@ -211,6 +211,8 @@ const DataRegistrationPage = () => {
                     </select>
                   </div>
                   <div className="space-y-2">
+
+                    {/* Call api for displaying department options from backend */}
                     <label className="block text-xs font-bold text-slate-700 mb-2 uppercase">Department <Required /></label>
                     <select name="department" value={formData.department} onChange={handleInputChange} className="search-input !pl-4 cursor-pointer">
                       <option value="">-- Select Department --</option>
