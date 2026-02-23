@@ -11,6 +11,7 @@ import LineagePage from './pages/LineagePage'
 import NotFoundPage from './pages/NotFoundPage';
 import RegisterLineages from './pages/RegisterLineages';
 import QualityBatchList from './pages/QualityBatchList';
+import DataQualityDashboard from './pages/DataQualityDashboard';
 
 
 /**
@@ -97,6 +98,16 @@ function App() {
             element={
               <ProtectedRoute>
                 <QualityBatchList />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Data Quality Dashboard */}  
+           <Route
+            path="/quality/:datasetId/:jobId"
+            element={
+              <ProtectedRoute>
+                <DataQualityDashboard />
               </ProtectedRoute>
             }
           />
