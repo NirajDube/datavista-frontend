@@ -1,20 +1,12 @@
-// GOVERNANCE-ONLY APP
-
-import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { Toaster } from 'react-hot-toast';
-
-// Pages
 import LoginPage from './pages/LoginPage';
-// IMPORT FOR NEW USER REGISTRATION
 import RegisterPage from './pages/RegisterNewDataSteward';
 import DataStewardDashboard from './pages/DataStewardDashboard';
 import DataRegistrationPage from './pages/DataRegistrationPage';
 import LineagePage from './pages/LineagePage'
 import NotFoundPage from './pages/NotFoundPage';
-
-// Governance Pages
 import ComplianceDashboard from './pages/ComplianceDashboard';
 import ReviewPolicy from './pages/ReviewPolicy';
 import RegisterLineages from './pages/RegisterLineages';
@@ -53,22 +45,13 @@ function App() {
       <Router>
         <Toaster position="top-right" />
         <Routes>
-          {/* Public Route */}
           <Route path="/" element={<LoginPage />} />
 
-          {/* Protected Routes: 
-              These will only open if a user from your users.json 
-              successfully logs in via the AuthContext.
-          */}
-
-          {/* ✅ FIXED: Use /signup for the USER registration form. 
-              This is NOT protected, so it won't redirect to login. */}
-          <Route 
+          <Route
             path="/new-steward"
-            element={<RegisterPage />} 
+            element={<RegisterPage />}
           />
-          
-          {/* Governance Routes */}
+
           <Route
             path="/dashboard"
             element={
@@ -96,7 +79,6 @@ function App() {
           />
 
           <Route path="/register-lineage"
-            path="/governance"
             element={
               <ProtectedRoute>
                 <RegisterLineages />
@@ -105,7 +87,23 @@ function App() {
           />
 
           <Route
+            path="/governance"
+            element={
+              <ProtectedRoute>
+                <ComplianceDashboard />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
             path="/review-policy"
+            element={
+              <ProtectedRoute>
+                <ReviewPolicy />
+              </ProtectedRoute>
+            }
+          />
+
           <Route path="/quality"
             element={
               <ProtectedRoute>
@@ -114,18 +112,11 @@ function App() {
             }
           />
 
-          {/* Data Quality Dashboard */}  
-           <Route
+          <Route
             path="/quality/:datasetId/:jobId"
             element={
               <ProtectedRoute>
                 <DataQualityDashboard />
-              </ProtectedRoute>
-            }
-          />
-
-          {/* 404 & Fallback Redirects */}
-                <ReviewPolicy />
               </ProtectedRoute>
             }
           />
