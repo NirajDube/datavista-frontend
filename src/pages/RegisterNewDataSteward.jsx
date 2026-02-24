@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { FiMail, FiLock, FiEye, FiEyeOff, FiArrowRight, FiUser, FiPhone, FiBriefcase, FiChevronDown } from 'react-icons/fi';
 import logo from '../assets/logo.png';
 import axios from 'axios';
+import toast from 'react-hot-toast';
 
 const RegisterPage = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -49,16 +50,79 @@ const RegisterPage = () => {
       }
       return;
     }
+    if (name === 'password') {
+      setPasswordRequirements(validatePassword(value));
+    }
     setFormData({ ...formData, [name]: value });
   };
+
+  const validatePassword = (pass) => {
+    return {
+      length: pass.length >= 12,
+      uppercase: /[A-Z]/.test(pass),
+      lowercase: /[a-z]/.test(pass),
+      number: /[0-9]/.test(pass),
+      special: /[@$!%*?&]/.test(pass),
+    };
+  };
+
+  const [passwordRequirements, setPasswordRequirements] = useState({
+    length: false,
+    uppercase: false,
+    lowercase: false,
+    number: false,
+    special: false,
+  });
+
+  // Calculate strength percentage for the bar
+  const strengthScore = Object.values(passwordRequirements).filter(Boolean).length;
+  const strengthColor = strengthScore <= 2 ? 'bg-red-500' : strengthScore <= 4 ? 'bg-yellow-500' : 'bg-emerald-500';
 
   const currentCountry = countryData.find(c => c.code === formData.countryCode);
 
   // send api request to backend api to create a new user with the formData, then navigate to login page on success
   const handleSubmit = async (e) => {
     e.preventDefault();
-    // api endpoint: POST http://localhost:9090/api/v1/auth/register
 
+    const requiredFields = [
+      { key: 'firstName', label: 'First name' },
+      { key: 'lastName', label: 'Last name' },
+      { key: 'username', label: 'Username' },
+      { key: 'phoneNumber', label: 'Phone number' },
+      { key: 'countryCode', label: 'Country code' },
+      { key: 'email', label: 'Email' },
+      { key: 'organization', label: 'Organization' },
+      { key: 'password', label: 'Password' }
+    ];
+
+    const missing = requiredFields.filter(f => {
+      const val = formData[f.key];
+      return val === undefined || val === null || String(val).trim() === '';
+    }).map(f => f.label);
+
+    if (missing.length > 0) {
+      toast.error(`Please fill required fields: ${missing.join(', ')}`);
+      return;
+    }
+
+    if ((formData.phoneNumber || '').length !== 10) {
+      toast.error('Phone number must be 10 digits');
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(formData.email)) {
+      toast.error('Please enter a valid email address');
+      return;
+    }
+
+    // Optional: enforce password requirements (at least 12 chars)
+    if ((formData.password || '').length < 12) {
+      toast.error('Password must be at least 12 characters');
+      return;
+    }
+
+    // api endpoint: POST http://localhost:9090/api/v1/auth/register
     const payload = {
       ...formData,
       role: 'DATA_STEWARD'
@@ -67,11 +131,16 @@ const RegisterPage = () => {
     try {
       const response = await axios.post('http://localhost:9090/api/v1/auth/register', payload);
       if (response.status === 201) {
+        toast.success('Registration successful');
         navigate('/');
+      } else {
+        toast.error('Registration failed');
       }
     } catch (error) {
       console.log(payload);
       console.error('Registration error:', error);
+      const msg = error?.response?.data?.message || 'Registration error';
+      toast.error(msg);
     }
   };
 
@@ -89,11 +158,11 @@ const RegisterPage = () => {
 
         <div className="bg-white border border-slate-100 rounded-[32px] shadow-2xl overflow-hidden">
           <form autoComplete='off' className="p-6 md:p-8 space-y-5" onSubmit={(e) => e.preventDefault()}>
-            
+
             {/* Row 1: First & Last Name */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">First Name</label>
+                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">First Name <span className="text-red-500 ml-1">*</span></label>
                 <div className="relative">
                   <FiUser className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" size={18} />
                   <input
@@ -105,7 +174,7 @@ const RegisterPage = () => {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Last Name</label>
+                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Last Name <span className="text-red-500 ml-1">*</span></label>
                 <div className="relative">
                   <FiUser className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" size={18} />
                   <input
@@ -119,7 +188,7 @@ const RegisterPage = () => {
 
             {/* Row 2: Username (Now Full Width) */}
             <div className="space-y-1.5">
-              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Username</label>
+              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Username <span className="text-red-500 ml-1">*</span></label>
               <div className="relative">
                 <FiUser className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" size={18} />
                 <input
@@ -132,7 +201,7 @@ const RegisterPage = () => {
 
             {/* Row 3: Phone Number (Now Full Width on a New Line) */}
             <div className="space-y-1.5">
-              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Phone Number</label>
+              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Phone Number <span className="text-red-500 ml-1">*</span></label>
               <div className="flex gap-2">
                 <div className="relative" ref={dropdownRef}>
                   <button
@@ -176,7 +245,7 @@ const RegisterPage = () => {
 
             {/* Row 4: Email */}
             <div className="space-y-1.5">
-              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Work Email</label>
+              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Work Email <span className="text-red-500 ml-1">*</span></label>
               <div className="relative">
                 <FiMail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" size={18} />
                 <input
@@ -189,7 +258,7 @@ const RegisterPage = () => {
 
             {/* Row 5: Organization */}
             <div className="space-y-1.5">
-              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Organization</label>
+              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Organization <span className="text-red-500 ml-1">*</span></label>
               <div className="relative">
                 <FiBriefcase className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" size={18} />
                 <input
@@ -202,7 +271,7 @@ const RegisterPage = () => {
 
             {/* Row 6: Password */}
             <div className="space-y-1.5">
-              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Password</label>
+              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Password <span className="text-red-500 ml-1">*</span></label>
               <div className="relative">
                 <FiLock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" size={18} />
                 <input
@@ -213,7 +282,28 @@ const RegisterPage = () => {
                 <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300">
                   {showPassword ? <FiEyeOff size={18} /> : <FiEye size={18} />}
                 </button>
+                {/* Password Strength Meter & Checklist */}
+
               </div>
+              <div className="mt-3 space-y-3 px-1">
+                {/* The Progress Bar */}
+                <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                  <div
+                    className={`h-full transition-all duration-500 ${strengthColor}`}
+                    style={{ width: `${(strengthScore / 5) * 100}%` }}
+                  />
+                </div>
+
+                {/* The Requirements Checklist */}
+                <div className="grid grid-cols-2 gap-2">
+                  <RequirementItem met={passwordRequirements.length} text="12+ Characters" />
+                  <RequirementItem met={passwordRequirements.uppercase} text="Upper Case" />
+                  <RequirementItem met={passwordRequirements.lowercase} text="Lower Case" />
+                  <RequirementItem met={passwordRequirements.number} text="One Number" />
+                  <RequirementItem met={passwordRequirements.special} text="Special Char (@$!%*?&)" />
+                </div>
+              </div>
+
             </div>
 
             <button
@@ -238,5 +328,16 @@ const RegisterPage = () => {
     </div>
   );
 };
+
+const RequirementItem = ({ met, text }) => (
+  <div className="flex items-center gap-2">
+    <div className={`w-3.5 h-3.5 rounded-full flex items-center justify-center border ${met ? 'bg-emerald-500 border-emerald-500' : 'border-slate-300'}`}>
+      {met && <svg size={10} className="text-white w-2 h-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={4}><path d="M5 13l4 4L19 7" /></svg>}
+    </div>
+    <span className={`text-[11px] font-semibold ${met ? 'text-slate-700' : 'text-slate-400'}`}>
+      {text}
+    </span>
+  </div>
+);
 
 export default RegisterPage;

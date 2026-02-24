@@ -35,6 +35,11 @@ const DataRegistrationPage = () => {
   const [currentSchema, setCurrentSchema] = useState({ column: '', type: 'STRING' });
 
   const [currentRule, setCurrentRule] = useState({ field: '', type: 'UNIQUE_CONSTRAINT', key: '', value: '' });
+  // File upload state
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [fileError, setFileError] = useState('');
+  const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
 
   // --- Handlers ---
   const handleInputChange = (e) => {
@@ -180,6 +185,67 @@ const DataRegistrationPage = () => {
     }
   };
 
+  // --- File upload handlers ---
+  const allowedExt = ['.csv', '.json', '.xlsx'];
+
+  const handleFileSelect = (e) => {
+    setFileError('');
+    const file = e.target.files && e.target.files[0];
+    if (!file) {
+      setSelectedFile(null);
+      return;
+    }
+    const name = file.name.toLowerCase();
+    const isValid = allowedExt.some(ext => name.endsWith(ext));
+    if (!isValid) {
+      setSelectedFile(null);
+      setFileError('Invalid file type. Only .csv, .json, .xlsx allowed.');
+      return;
+    }
+    setSelectedFile(file);
+  };
+
+  const handleUploadFile = async () => {
+    if (!selectedFile) {
+      setFileError('No file selected');
+      return;
+    }
+
+    // Note: Browsers cannot directly write to arbitrary local paths on the user's machine.
+    // This upload will POST the file to the backend. The backend must save it to the
+    // desired path: C:\\Users\\2464507\\OneDrive - Cognizant\\Documents\\filesPending
+    // Implement server-side saving to persist the file to that folder.
+
+    const formData = new FormData();
+    formData.append('file', selectedFile);
+
+    try {
+      setUploading(true);
+      setUploadProgress(0);
+      const resp = await apiClient.post('/uploads/pending', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+        onUploadProgress: (progressEvent) => {
+          if (progressEvent.total) {
+            const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+            setUploadProgress(percent);
+          }
+        }
+      });
+
+      toast.success('File uploaded successfully. Server will persist file.');
+      setSelectedFile(null);
+      // reset file input visually by clearing value (find input by id)
+      const input = document.getElementById('dataset-file-input');
+      if (input) input.value = '';
+    } catch (err) {
+      console.error('Upload error', err);
+      toast.error('File upload failed.');
+    } finally {
+      setUploading(false);
+      setUploadProgress(0);
+    }
+  };
+
   return (
     <div className="flex min-h-screen bg-background font-inter">
       <Toaster position="top-right" toastOptions={{ duration: 4000 }} />
@@ -267,6 +333,22 @@ const DataRegistrationPage = () => {
                 <div className="max-w-md space-y-2">
                   <label className="block text-xs font-bold text-slate-700 mb-2 uppercase">Owner Contact</label>
                   <input name="owner_contact" type="text" value={formData.owner_contact} onChange={handleInputChange} placeholder="owner email or slack" className="search-input !pl-4" />
+                </div>
+
+                {/* File Upload Area */}
+                <div className="space-y-2 border-t border-border pt-6">
+                  <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-wider">Upload Source File (optional)</h3>
+                  <p className="text-xs text-slate-400">Allowed types: .csv, .json, .xlsx</p>
+                  <div className="flex items-center gap-4">
+                    <input id="dataset-file-input" type="file" accept=".csv,.json,.xlsx" onChange={handleFileSelect} className="" />
+                    <button type="button" onClick={handleUploadFile} disabled={uploading || !selectedFile} className="px-4 py-2 bg-blue-600 text-white rounded-md disabled:opacity-50">
+                      {uploading ? `Uploading (${uploadProgress}%)` : 'Upload File'}
+                    </button>
+                    {selectedFile && (
+                      <div className="text-sm text-slate-600">{selectedFile.name}</div>
+                    )}
+                  </div>
+                  {fileError && <div className="text-sm text-red-500">{fileError}</div>}
                 </div>
 
                 {/* Schema Capture Section */}
