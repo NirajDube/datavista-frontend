@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Sidebar from '../components/Sidebar';
-import Header from '../components/Header';
+import ComplianceSidebar from '../components/ComplianceSidebar';
+import ComplianceHeader from '../components/ComplianceHeader';
 import client from '../api/Client';
 import toast from 'react-hot-toast';
 import { FiShield, FiAlertCircle, FiCheckCircle, FiMoreVertical, FiFilter, FiDownload, FiEye, FiEdit2, FiTrash2, FiActivity, FiX, FiTrendingUp } from 'react-icons/fi';
@@ -50,10 +50,10 @@ const ComplianceDashboard = () => {
 
     return (
         <div className="flex min-h-screen bg-[#f8fafc]">
-            <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
+            <ComplianceSidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
 
             <div className="flex-1 flex flex-col min-w-0">
-                <Header hideSearch />
+                <ComplianceHeader hideSearch />
 
                 <main className="flex-1 p-6 lg:p-8">
                     <div className="max-w-[1400px] mx-auto">
