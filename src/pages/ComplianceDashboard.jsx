@@ -49,6 +49,112 @@ const ComplianceDashboard = () => {
         setViewModalOpen(true);
     };
 
+    // If viewing review details, show full page view
+    if (viewModalOpen && viewingReview) {
+        return (
+            <div className="flex min-h-screen bg-[#f8fafc]">
+                <ComplianceSidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
+
+                <div className="flex-1 flex flex-col min-w-0">
+                    <ComplianceHeader hideSearch />
+
+                    <main className="flex-1 p-6 lg:p-8">
+                        <div className="max-w-[1400px] mx-auto">
+                            {/* Back Button */}
+                            <button
+                                onClick={() => { setViewModalOpen(false); setViewingReview(null); }}
+                                style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '24px', padding: '8px 16px', borderRadius: '8px', border: 'none', background: '#f1f5f9', color: '#475569', fontWeight: 600, fontSize: '0.875rem', cursor: 'pointer', fontFamily: 'Inter, system-ui, sans-serif' }}
+                            >
+                                <FiX size={18} /> Back to Dashboard
+                            </button>
+
+                            {/* Page Title */}
+                            <div style={{ marginBottom: '32px' }}>
+                                <h1 style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '2rem', fontWeight: 700, color: '#1e293b', letterSpacing: '-0.025em' }}>
+                                    Review Details
+                                </h1>
+                                <p style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '0.875rem', color: '#94a3b8', marginTop: '4px' }}>
+                                    Dataset: <span style={{ fontWeight: 600, color: '#1e293b' }}>{viewingReview.dataset_name}</span>
+                                </p>
+                            </div>
+
+                            {/* Details Grid */}
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '24px', marginBottom: '32px' }}>
+                                {/* Dataset Info */}
+                                <div style={{ background: '#fff', borderRadius: '12px', border: '1px solid #e2e8f0', padding: '24px' }}>
+                                    <h2 style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '1rem', fontWeight: 600, color: '#1e293b', marginBottom: '16px' }}>Dataset Information</h2>
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                                        <div>
+                                            <p style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '0.75rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '4px' }}>Review ID</p>
+                                            <p style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '1rem', fontWeight: 500, color: '#1e293b' }}>{viewingReview.id}</p>
+                                        </div>
+                                        <div>
+                                            <p style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '0.75rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '4px' }}>Dataset Name</p>
+                                            <p style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '1rem', fontWeight: 500, color: '#1e293b' }}>{viewingReview.dataset_name}</p>
+                                        </div>
+                                        <div>
+                                            <p style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '0.75rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '4px' }}>Policy Type</p>
+                                            <p style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '1rem', fontWeight: 500, color: '#1e293b' }}>Encryption Policy, Retention Policy</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Compliance Status */}
+                                <div style={{ background: '#fff', borderRadius: '12px', border: '1px solid #e2e8f0', padding: '24px' }}>
+                                    <h2 style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '1rem', fontWeight: 600, color: '#1e293b', marginBottom: '16px' }}>Compliance Status</h2>
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                                        <div>
+                                            <p style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '0.75rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '4px' }}>Policy Status</p>
+                                            <div>
+                                                <span style={{ fontSize: '0.875rem', fontWeight: 600, padding: '6px 12px', borderRadius: '6px', background: viewingReview.policy_status === 'ACTIVE' ? '#f0fdf4' : viewingReview.policy_status === 'VIOLATED' ? '#fef2f2' : '#fef3c7', color: viewingReview.policy_status === 'ACTIVE' ? '#16a34a' : viewingReview.policy_status === 'VIOLATED' ? '#dc2626' : '#ca8a04', border: `1px solid ${viewingReview.policy_status === 'ACTIVE' ? '#dcfce7' : viewingReview.policy_status === 'VIOLATED' ? '#fee2e2' : '#fde68a'}` }}>
+                                                    {viewingReview.policy_status || 'UNDER_REVIEW'}
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <p style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '0.75rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '4px' }}>Compliance Decision</p>
+                                            <div>
+                                                <span style={{ fontSize: '0.875rem', fontWeight: 600, padding: '6px 12px', borderRadius: '6px', background: viewingReview.compliance_status === 'COMPLIANT' ? '#f0fdf4' : viewingReview.compliance_status === 'NON_COMPLIANT' ? '#fef2f2' : '#f8fafc', color: viewingReview.compliance_status === 'COMPLIANT' ? '#16a34a' : viewingReview.compliance_status === 'NON_COMPLIANT' ? '#dc2626' : '#94a3b8', border: `1px solid ${viewingReview.compliance_status === 'COMPLIANT' ? '#dcfce7' : viewingReview.compliance_status === 'NON_COMPLIANT' ? '#fee2e2' : '#e2e8f0'}` }}>
+                                                    {viewingReview.compliance_status || 'PENDING'}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Review Comment */}
+                            <div style={{ background: '#fff', borderRadius: '12px', border: '1px solid #e2e8f0', padding: '24px' }}>
+                                <h2 style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '1rem', fontWeight: 600, color: '#1e293b', marginBottom: '16px' }}>Review Comments</h2>
+                                <div style={{ background: '#f8fafc', borderRadius: '10px', padding: '16px', minHeight: '120px' }}>
+                                    <p style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '0.95rem', color: '#475569', lineHeight: '1.6' }}>
+                                        {viewingReview.review_comment || 'No comments provided'}
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* Timeline Info */}
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '24px', marginTop: '32px' }}>
+                                <div style={{ background: '#fff', borderRadius: '12px', border: '1px solid #e2e8f0', padding: '24px' }}>
+                                    <p style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '0.75rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '8px' }}>Created At</p>
+                                    <p style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '1rem', fontWeight: 500, color: '#1e293b' }}>
+                                        {viewingReview.created_at ? new Date(viewingReview.created_at).toLocaleString() : 'N/A'}
+                                    </p>
+                                </div>
+                                <div style={{ background: '#fff', borderRadius: '12px', border: '1px solid #e2e8f0', padding: '24px' }}>
+                                    <p style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '0.75rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '8px' }}>Last Reviewed</p>
+                                    <p style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '1rem', fontWeight: 500, color: '#1e293b' }}>
+                                        {viewingReview.last_reviewed_at ? new Date(viewingReview.last_reviewed_at).toLocaleString() : '-'}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+                </div>
+            </div>
+        );
+    }
+
     return (
         <div className="flex min-h-screen bg-[#f8fafc]">
             <ComplianceSidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
@@ -135,26 +241,27 @@ const ComplianceDashboard = () => {
                                     <p style={{ color: '#94a3b8', fontFamily: 'Inter, system-ui, sans-serif' }}>No compliance reviews yet</p>
                                 </div>
                             ) : (
-                                <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: 'Inter, system-ui, sans-serif' }}>
+                                <div style={{ overflowX: 'auto' }}>
+                                <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: 'Inter, system-ui, sans-serif', minWidth: '1200px' }}>
                                     <thead>
                                         <tr style={{ borderBottom: '1px solid #f1f5f9' }}>
-                                            <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '0.7rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Review ID</th>
-                                            <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '0.7rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Dataset Name</th>
-                                            <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '0.7rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Policy Type</th>
-                                            <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '0.7rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Policy Status</th>
-                                            <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '0.7rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Compliance</th>
-                                            <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '0.7rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Comments</th>
-                                            <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '0.7rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Created At</th>
-                                            <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '0.7rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Last Reviewed</th>
-                                            <th style={{ textAlign: 'center', padding: '12px 16px', fontSize: '0.7rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Actions</th>
+                                            <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '0.7rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em', width: '8%' }}>Review ID</th>
+                                            <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '0.7rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em', width: '12%' }}>Dataset Name</th>
+                                            <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '0.7rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em', width: '15%' }}>Policy Type</th>
+                                            <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '0.7rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em', width: '12%' }}>Policy Status</th>
+                                            <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '0.7rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em', width: '12%' }}>Compliance</th>
+                                            <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '0.7rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em', width: '18%' }}>Comments</th>
+                                            <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '0.7rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em', width: '13%' }}>Created At</th>
+                                            <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '0.7rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em', width: '13%' }}>Last Reviewed</th>
+                                            <th style={{ textAlign: 'center', padding: '12px 16px', fontSize: '0.7rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em', width: '10%' }}>Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {reviews.map((review) => (
                                             <tr key={review.id} style={{ borderBottom: '1px solid #f8fafc' }}>
-                                                <td style={{ padding: '14px 16px', fontSize: '0.875rem', fontWeight: 500, color: '#1e293b' }}>{review.id}</td>
-                                                <td style={{ padding: '14px 16px', fontSize: '0.875rem', fontWeight: 500, color: '#1e293b' }}>{review.dataset_name}</td>
-                                                <td style={{ padding: '14px 16px', fontSize: '0.875rem', color: '#64748b' }}>Encryption Policy, Retention Policy</td>
+                                                <td style={{ padding: '14px 16px', fontSize: '0.875rem', fontWeight: 500, color: '#1e293b', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{review.id}</td>
+                                                <td style={{ padding: '14px 16px', fontSize: '0.875rem', fontWeight: 500, color: '#1e293b', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{review.dataset_name}</td>
+                                                <td style={{ padding: '14px 16px', fontSize: '0.875rem', color: '#64748b', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>Encryption Policy, Retention Policy</td>
                                                 <td style={{ padding: '14px 16px' }}>
                                                     <span style={{ fontSize: '0.8rem', fontWeight: 600, color: review.policy_status === 'ACTIVE' ? '#16a34a' : review.policy_status === 'VIOLATED' ? '#dc2626' : '#ca8a04' }}>
                                                         {review.policy_status || 'UNDER_REVIEW'}
@@ -204,53 +311,12 @@ const ComplianceDashboard = () => {
                                         ))}
                                     </tbody>
                                 </table>
+                                </div>
                             )}
                         </div>
                     </div>
                 </main>
             </div>
-
-            {/* ─── VIEW MODAL ─── */}
-            {viewModalOpen && (
-                <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 50, padding: '16px' }}>
-                    <div style={{ background: '#fff', borderRadius: '16px', boxShadow: '0 20px 60px rgba(0,0,0,0.15)', width: '100%', maxWidth: '480px', padding: '32px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px' }}>
-                            <h2 style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '1.25rem', fontWeight: 700, color: '#1e293b' }}>Review Details</h2>
-                            <button onClick={() => { setViewModalOpen(false); setViewingReview(null); }} style={{ padding: '8px', border: 'none', background: 'transparent', cursor: 'pointer', borderRadius: '8px' }}><FiX size={20} /></button>
-                        </div>
-
-                        {viewingReview ? (
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                                <div style={{ padding: '14px 16px', background: '#f8fafc', borderRadius: '10px' }}>
-                                    <p style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '0.7rem', color: '#94a3b8', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '4px' }}>Dataset</p>
-                                    <p style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '1.1rem', fontWeight: 700, color: '#1e293b' }}>{viewingReview.dataset_name}</p>
-                                </div>
-                                <div style={{ padding: '14px 16px', background: '#f8fafc', borderRadius: '10px' }}>
-                                    <p style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '0.7rem', color: '#94a3b8', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '4px' }}>Status</p>
-                                    <p className={viewingReview.compliance_status === 'COMPLIANT' ? 'text-green-600 font-bold' : viewingReview.compliance_status === 'NON_COMPLIANT' ? 'text-red-600 font-bold' : 'text-yellow-600 font-bold'}>
-                                        {viewingReview.compliance_status || 'PENDING'}
-                                    </p>
-                                </div>
-                                <div style={{ padding: '14px 16px', background: '#f8fafc', borderRadius: '10px' }}>
-                                    <p style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '0.7rem', color: '#94a3b8', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '4px' }}>Comment</p>
-                                    <p style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '0.9rem', color: '#475569' }}>
-                                        {viewingReview.review_comment || 'No comments'}
-                                    </p>
-                                </div>
-                            </div>
-                        ) : null}
-
-                        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '20px' }}>
-                            <button
-                                onClick={() => { setViewModalOpen(false); setViewingReview(null); }}
-                                style={{ fontFamily: 'Inter, system-ui, sans-serif', padding: '8px 20px', borderRadius: '8px', border: 'none', background: '#f1f5f9', color: '#475569', fontWeight: 600, fontSize: '0.875rem', cursor: 'pointer' }}
-                            >
-                                Close
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
         </div>
     );
 };

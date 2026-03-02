@@ -420,7 +420,7 @@ const DataRegistrationPage = () => {
                     <div className="flex items-end pb-2">
                       <label className="flex items-center gap-3 cursor-pointer group">
                         <input name="is_masked" type="checkbox" checked={formData.is_masked} onChange={handleInputChange} className="w-5 h-5 cursor-pointer" />
-                        <span className="text-sm font-semibold text-slate-700">User Data is Masked</span>
+                        <span className="text-sm font-semibold text-slate-700">User Data is Encrypted</span>
                       </label>
                     </div>
                   </div>

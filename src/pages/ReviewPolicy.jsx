@@ -40,7 +40,7 @@ const ReviewPolicy = () => {
             const res = await axios.get(`http://localhost:8081/api/v1/compliance-reports/${reviewId}`);
             setReviewData(res.data);
             setFormData({
-                compliance_status: res.data.compliance_status === 'PENDING' ? '' : res.data.compliance_status,
+                compliance_status: '', // Always start with empty to show "-- Select your decision --"
                 comment: res.data.review_comment || ''
             });
         } catch (err) {
@@ -54,6 +54,19 @@ const ReviewPolicy = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        
+        // Validate compliance status is selected
+        if (!formData.compliance_status || formData.compliance_status.trim() === '') {
+            toast.error('Please select a compliance status');
+            return;
+        }
+
+        // Validate review comments are provided
+        if (!formData.comment || formData.comment.trim() === '') {
+            toast.error('Please provide review comments');
+            return;
+        }
+
         setSubmitting(true);
 
         try {
@@ -71,7 +84,8 @@ const ReviewPolicy = () => {
             navigate('/governance');
         } catch (err) {
             console.error('Error submitting review:', err);
-            toast.error('Failed to submit review');
+            const errorMsg = err.response?.data?.message || 'Failed to submit review';
+            toast.error(errorMsg);
         } finally {
             setSubmitting(false);
         }
@@ -197,23 +211,25 @@ const ReviewPolicy = () => {
                                             <select
                                                 value={formData.compliance_status}
                                                 onChange={(e) => setFormData({ ...formData, compliance_status: e.target.value })}
-                                                className="w-full p-4 bg-white border border-slate-200 rounded-2xl focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-semibold text-slate-700 appearance-none cursor-pointer"
-                                                style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' fill=\'none\' viewBox=\'0 0 24 24\' stroke=\'%2364748b\'%3E%3Cpath stroke-linecap=\'round\' stroke-linejoin=\'round\' stroke-width=\'2\' d=\'M19 9l-7 7-7-7\'/%3E%3C/svg%3E")', backgroundRepeat: 'no-repeat', backgroundPosition: 'right 1rem center', backgroundSize: '1.5em' }}
-                                                required
+                                                className="w-full p-4 bg-white border border-slate-200 rounded-2xl focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-semibold text-slate-700 cursor-pointer"
                                             >
-                                                <option value="" disabled>Record your decision</option>
+                                                <option value="">-- Select your decision --</option>
                                                 <option value="COMPLIANT">Compliant</option>
                                                 <option value="NON_COMPLIANT">Non-Compliant</option>
                                             </select>
                                         </div>
 
                                         <div className="space-y-2">
-                                            <label className="text-sm font-bold text-slate-600">Review Comments</label>
+                                            <label className="text-sm font-bold text-slate-600 flex items-center gap-2">
+                                                Review Comments
+                                                <span className="text-red-500">*</span>
+                                            </label>
                                             <textarea
                                                 value={formData.comment}
                                                 onChange={(e) => setFormData({ ...formData, comment: e.target.value })}
                                                 className="w-full p-4 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all min-h-[120px] text-slate-600 font-medium leading-relaxed"
                                                 placeholder="Please provide justification for your compliance decision..."
+                                                required
                                             />
                                         </div>
                                     </div>
@@ -231,8 +247,9 @@ const ReviewPolicy = () => {
                                 </button>
                                 <button
                                     type="submit"
-                                    disabled={submitting}
+                                    disabled={submitting || !formData.compliance_status || formData.compliance_status.trim() === '' || !formData.comment || formData.comment.trim() === ''}
                                     className="px-8 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 shadow-lg shadow-blue-900/20 flex items-center gap-2 transition-all disabled:opacity-70 disabled:cursor-not-allowed"
+                                    title={!formData.compliance_status ? 'Please select a compliance status' : !formData.comment || formData.comment.trim() === '' ? 'Please provide review comments' : 'Submit the review'}
                                 >
                                     {submitting ? (
                                         <>Processing...</>
@@ -252,3 +269,7 @@ const ReviewPolicy = () => {
 };
 
 export default ReviewPolicy;
+
+
+
+

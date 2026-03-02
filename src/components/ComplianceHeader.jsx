@@ -10,25 +10,75 @@ function ComplianceHeader({ searchValue, onSearchChange, searchPlaceholder, hide
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [violationCount, setViolationCount] = useState(0);
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
-    fetchViolationCount();
+    // Only fetch if user is authenticated
+    if (user?.token) {
+      fetchViolationCount();
 
-    // Listen for custom event when compliance data is updated elsewhere in the app
-    const handler = () => fetchViolationCount();
-    window.addEventListener('compliance-updated', handler);
-    return () => window.removeEventListener('compliance-updated', handler);
-  }, []);
+      // Listen for custom event when compliance data is updated elsewhere in the app
+      const handler = () => fetchViolationCount();
+      window.addEventListener('compliance-updated', handler);
+      return () => window.removeEventListener('compliance-updated', handler);
+    }
+  }, [user?.token]);
 
   const fetchViolationCount = async () => {
     try {
-      const response = await axios.get(`${API_BASE_URL}/compliance_reviews`);
+      setIsLoading(true);
+      console.log("Fetching violation count from:", `${API_BASE_URL}/compliance-reports`);
+      
+      // Try multiple endpoint variations
+      let response;
+      try {
+        // Try first endpoint: /compliance-reports
+        response = await axios.get(`${API_BASE_URL}/compliance-reports`, {
+          headers: {
+            'Authorization': `Bearer ${user?.token}`,
+          }
+        });
+      } catch (e1) {
+        console.warn("First endpoint failed, trying alternative:", e1.message);
+        try {
+          // Try second endpoint: /compliance-reports
+          response = await axios.get(`${API_BASE_URL}/compliance-reports`, {
+            headers: {
+              'Authorization': `Bearer ${user?.token}`,
+            }
+          });
+        } catch (e2) {
+          console.warn("Second endpoint failed, trying alternative:", e2.message);
+          // Try third endpoint without leading slash
+          response = await axios.get(`${API_BASE_URL}/compliance/violations`, {
+            headers: {
+              'Authorization': `Bearer ${user?.token}`,
+            }
+          });
+        }
+      }
+
       const reviews = response.data || [];
-      // Filter strictly for violated status
-      const violations = reviews.filter(r => r.policy_status === 'Violated');
+      console.log("Compliance reviews:", reviews);
+
+      // Filter for violated or non-compliant status
+      const violations = reviews.filter(r => 
+        r.policy_status === 'Violated' || 
+        r.policy_status === 'VIOLATED' ||
+        r.compliance_status === 'NON_COMPLIANT' ||
+        r.compliance_status === 'Non-Compliant'
+      );
+
+      console.log("Violations count:", violations.length);
       setViolationCount(violations.length);
+      setIsLoading(false);
     } catch (error) {
       console.error('Error fetching violation count:', error);
+      console.error('Error response:', error.response?.data);
+      console.error('Error status:', error.response?.status);
+      // Set to 0 if error, don't let it be undefined
+      setViolationCount(0);
+      setIsLoading(false);
     }
   };
 
@@ -67,7 +117,9 @@ function ComplianceHeader({ searchValue, onSearchChange, searchPlaceholder, hide
             padding: '6px 14px', borderRadius: '20px',
             border: '1.5px solid #fca5a5', background: '#fff',
             color: '#dc2626', fontSize: '0.8rem', fontWeight: 600,
-            fontFamily: 'Inter, system-ui, sans-serif'
+            fontFamily: 'Inter, system-ui, sans-serif',
+            opacity: isLoading ? 0.6 : 1,
+            transition: 'opacity 0.3s'
           }}
           title="Active violations"
         >
@@ -77,7 +129,7 @@ function ComplianceHeader({ searchValue, onSearchChange, searchPlaceholder, hide
 
         {/* User Info */}
         <span className="hidden md:inline-block text-sm font-medium text-foreground">
-          {user ? `${user.name} (Compliance Officer)` : 'Loading...'}
+          {user?.email ? `${user.email} (Compliance Officer)` : ''}
         </span>
 
         {/* Logout Button */}

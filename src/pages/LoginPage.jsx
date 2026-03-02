@@ -15,6 +15,7 @@ const LoginPage = () => {
     // result will now be based on axios response from mock server
     const result = await login(formData.email, formData.password);
     if (result.success) {
+      // chnage to /dashboard for routing to data steward dashboard after login
       navigate('/governance');
     }
   };
