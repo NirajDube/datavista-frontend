@@ -59,7 +59,7 @@ function Header({ searchQuery, setSearchQuery }) {
       {/* User Actions Section */}
       <div className="flex items-center gap-4 min-w-max">
         <span className="text-sm font-medium text-foreground">
-          {user ? `${user.name} (${user.role || 'User'})` : 'Enzo Ferrari (Data Steward)'}
+          {user ? `${user.name} (${user.role})` : 'Guest'}
         </span>
 
         <button

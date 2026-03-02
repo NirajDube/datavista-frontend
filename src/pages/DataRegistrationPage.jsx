@@ -3,17 +3,24 @@ import Sidebar from '../components/Sidebar';
 import Header from '../components/Header';
 import SidebarToggle from '../components/SidebarToggle';
 import { useAuth } from '../context/AuthContext';
-import { FiDatabase, FiPlus, FiTrash2, FiInfo, FiX, FiShield, FiCode } from 'react-icons/fi';
+import { FiDatabase, FiPlus, FiTrash2, FiInfo, FiX, FiShield, FiCode, FiArrowRight, FiRefreshCw, FiCheckCircle } from 'react-icons/fi';
 import toast, { Toaster } from 'react-hot-toast';
 import apiClient from '../api/Client';
+import FileUpload from '../pages/FileUpload';
 
 const Required = () => <span className="text-destructive ml-1 text-red-500">*</span>;
 
 const DataRegistrationPage = () => {
   const { user } = useAuth();
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [rules, setRules] = useState([]);
+  const [schema, setSchema] = useState([]);
+  const [currentSchema, setCurrentSchema] = useState({ column: '', type: 'STRING' });
+  const [currentRule, setCurrentRule] = useState({ field: '', type: 'UNIQUE_CONSTRAINT', key: '', value: '' });
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
 
-  // --- Form State ---
   const [formData, setFormData] = useState({
     name: '',
     owner_unit_id: '',
@@ -29,19 +36,6 @@ const DataRegistrationPage = () => {
     is_masked: false
   });
 
-  const [rules, setRules] = useState([]);
-
-  const [schema, setSchema] = useState([]);
-  const [currentSchema, setCurrentSchema] = useState({ column: '', type: 'STRING' });
-
-  const [currentRule, setCurrentRule] = useState({ field: '', type: 'UNIQUE_CONSTRAINT', key: '', value: '' });
-  // File upload state
-  const [selectedFile, setSelectedFile] = useState(null);
-  const [fileError, setFileError] = useState('');
-  const [uploading, setUploading] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState(0);
-
-  // --- Handlers ---
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target;
     setFormData(prev => ({
@@ -49,6 +43,7 @@ const DataRegistrationPage = () => {
       [name]: type === 'checkbox' ? checked : value
     }));
   };
+
 
   const handleAddRule = () => {
     if (currentRule.field.trim()) {
@@ -59,7 +54,7 @@ const DataRegistrationPage = () => {
 
   const removeRule = (index) => setRules(rules.filter((_, i) => i !== index));
 
-  // --- Helper for JSON Preview ---
+  // JSON preview helper for validation rules
   const getMappedRules = () => {
     const mappedRules = {};
     rules.forEach(r => {
@@ -98,6 +93,13 @@ const DataRegistrationPage = () => {
       !formData.department ||
       !formData.source_type ||
       !formData.domain.trim();
+
+    if (!selectedFile) {
+      toast.error('Required: Please select and upload a dataset file before registering.', {
+        style: { border: '1px solid #ef4444', padding: '16px', color: '#ef4444', fontWeight: 'bold' }
+      });
+      return;
+    }
 
     const isRetentionMissing = !formData.retention_months || !formData.retention_days;
 
@@ -149,8 +151,30 @@ const DataRegistrationPage = () => {
       }
     };
 
+    const finalFormdData = new FormData();
+    finalFormdData.append('file', selectedFile);
+    finalFormdData.append('metadata', new Blob([JSON.stringify(payload)], {
+      type: 'application/json'
+    }));
+
     try {
-      await apiClient.post("datasets", payload);
+      setIsSubmitting(true);
+      await apiClient.post("datasets", finalFormdData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+        onUploadProgress: (progressEvent) => {
+          const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+          toast.loading(`Uploading file... ${percentCompleted}%`, {
+            id: loadingToast,
+            style: {
+              borderRadius: '10px',
+              background: '#fff',
+              color: '#333',
+              border: '1px solid #e2e8f0',
+              fontWeight: '600'
+            },
+          });
+        }
+      });
       console.log('Dataset registration successful:', payload);
       toast.success('Dataset Registered Successfully!', {
         id: loadingToast,
@@ -166,9 +190,9 @@ const DataRegistrationPage = () => {
       setFormData({
         name: '', owner_unit_id: '', department: '', source_type: '',
         classification: 'INTERNAL', domain: '', description: '', owner_contact: '',
-        governance_rule: 'GDPR', retention_months: '', retention_days: '', is_masked: false
+        retention_months: '', retention_days: '', is_masked: false
       });
-      setRules([]); setSchema([]);
+      setRules([]); setSchema([]); setSelectedFile(null);
     } catch (error) {
       console.log('Dataset registration successful:', payload);
       console.error('Registration Error:', error);
@@ -182,67 +206,8 @@ const DataRegistrationPage = () => {
           fontWeight: '700'
         }
       });
-    }
-  };
-
-  // --- File upload handlers ---
-  const allowedExt = ['.csv', '.json', '.xlsx'];
-
-  const handleFileSelect = (e) => {
-    setFileError('');
-    const file = e.target.files && e.target.files[0];
-    if (!file) {
-      setSelectedFile(null);
-      return;
-    }
-    const name = file.name.toLowerCase();
-    const isValid = allowedExt.some(ext => name.endsWith(ext));
-    if (!isValid) {
-      setSelectedFile(null);
-      setFileError('Invalid file type. Only .csv, .json, .xlsx allowed.');
-      return;
-    }
-    setSelectedFile(file);
-  };
-
-  const handleUploadFile = async () => {
-    if (!selectedFile) {
-      setFileError('No file selected');
-      return;
-    }
-
-    // Note: Browsers cannot directly write to arbitrary local paths on the user's machine.
-    // This upload will POST the file to the backend. The backend must save it to the
-    // desired path: C:\\Users\\2464507\\OneDrive - Cognizant\\Documents\\filesPending
-    // Implement server-side saving to persist the file to that folder.
-
-    const formData = new FormData();
-    formData.append('file', selectedFile);
-
-    try {
-      setUploading(true);
-      setUploadProgress(0);
-      const resp = await apiClient.post('/uploads/pending', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-        onUploadProgress: (progressEvent) => {
-          if (progressEvent.total) {
-            const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total);
-            setUploadProgress(percent);
-          }
-        }
-      });
-
-      toast.success('File uploaded successfully. Server will persist file.');
-      setSelectedFile(null);
-      // reset file input visually by clearing value (find input by id)
-      const input = document.getElementById('dataset-file-input');
-      if (input) input.value = '';
-    } catch (err) {
-      console.error('Upload error', err);
-      toast.error('File upload failed.');
     } finally {
-      setUploading(false);
-      setUploadProgress(0);
+      setIsSubmitting(false);
     }
   };
 
@@ -272,9 +237,9 @@ const DataRegistrationPage = () => {
                   <div className="space-y-2">
                     <label className="block text-xs font-bold text-slate-700 mb-2 uppercase">Owner <Required /></label>
                     <select name="owner_unit_id"
-                            value={formData.owner_unit_id}
-                            onChange={handleInputChange}
-                            className="search-input !pl-4 cursor-pointer">
+                      value={formData.owner_unit_id}
+                      onChange={handleInputChange}
+                      className="search-input !pl-4 cursor-pointer">
                       <option value="">-- Select Owner --</option>
                       <option value="1">Ferrari</option>
                     </select>
@@ -335,20 +300,19 @@ const DataRegistrationPage = () => {
                   <input name="owner_contact" type="text" value={formData.owner_contact} onChange={handleInputChange} placeholder="owner email or slack" className="search-input !pl-4" />
                 </div>
 
-                {/* File Upload Area */}
-                <div className="space-y-2 border-t border-border pt-6">
-                  <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-wider">Upload Source File (optional)</h3>
-                  <p className="text-xs text-slate-400">Allowed types: .csv, .json, .xlsx</p>
-                  <div className="flex items-center gap-4">
-                    <input id="dataset-file-input" type="file" accept=".csv,.json,.xlsx" onChange={handleFileSelect} className="" />
-                    <button type="button" onClick={handleUploadFile} disabled={uploading || !selectedFile} className="px-4 py-2 bg-blue-600 text-white rounded-md disabled:opacity-50">
-                      {uploading ? `Uploading (${uploadProgress}%)` : 'Upload File'}
-                    </button>
-                    {selectedFile && (
-                      <div className="text-sm text-slate-600">{selectedFile.name}</div>
-                    )}
-                  </div>
-                  {fileError && <div className="text-sm text-red-500">{fileError}</div>}
+                {/* File Upload & Schema Capture */}
+                <div className="">
+                  <FileUpload
+                    label="Upload Dataset"
+                    description="Attach the file to be registered. It will be uploaded upon registration."
+                    onFileSelect={setSelectedFile}
+                    value={selectedFile}
+                  />
+                  {selectedFile && (
+                    <div className="mt-2 flex items-center gap-2 text-emerald-600 text-xs font-bold">
+                      <FiCheckCircle /> File attached and ready for registration.
+                    </div>
+                  )}
                 </div>
 
                 {/* Schema Capture Section */}
@@ -511,9 +475,18 @@ const DataRegistrationPage = () => {
                 {/* Footer Buttons */}
                 <div className="flex flex-col sm:flex-row justify-between items-center gap-6 pt-6 border-t border-border">
                   <div className="flex gap-4 w-full sm:w-auto">
-                    <button type="submit" className="bg-[#00a65a] text-white px-8 py-3 rounded-md font-bold text-sm hover:brightness-105 cursor-pointer">
+                    {/* <button type="submit" className="bg-[#00a65a] text-white px-8 py-3 rounded-md font-bold text-sm hover:brightness-105 cursor-pointer">
                       Register Dataset
+                    </button> */}
+
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="flex-1 sm:flex-none bg-blue-600 cursor-pointer text-white px-10 py-4 rounded-xl font-bold hover:shadow-lg disabled:opacity-50 transition-all"
+                    >
+                      {isSubmitting ? `Registering...` : 'Register Dataset'}
                     </button>
+
                     <button type="button" onClick={() => { setRules([]); setSchema([]); }} className="bg-white border border-border text-foreground px-8 py-3 rounded-md font-bold text-sm hover:bg-muted cursor-pointer">
                       Reset
                     </button>
