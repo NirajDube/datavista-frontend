@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import Sidebar from '../components/Sidebar';
-import Header from '../components/Header';
+import ComplianceSidebar from '../components/ComplianceSidebar';
+import ComplianceHeader from '../components/ComplianceHeader';
 import client from '../api/Client';
+import axios from 'axios';
 import toast from 'react-hot-toast';
 import { FiArrowLeft, FiCheckCircle, FiAlertCircle, FiSave, FiShield, FiActivity } from 'react-icons/fi';
 
@@ -36,7 +37,7 @@ const ReviewPolicy = () => {
     const fetchReview = async () => {
         setLoading(true);
         try {
-            const res = await client.get(`/compliance-reports/${reviewId}`);
+            const res = await axios.get(`http://localhost:8081/api/v1/compliance-reports/${reviewId}`);
             setReviewData(res.data);
             setFormData({
                 compliance_status: res.data.compliance_status === 'PENDING' ? '' : res.data.compliance_status,
@@ -61,7 +62,7 @@ const ReviewPolicy = () => {
                 comment: formData.comment
             };
 
-            await client.patch(`/compliance-reports/${reviewId}`, payload);
+            await axios.patch(`http://localhost:8081/api/v1/compliance-reports/${reviewId}`, payload);
 
             // Notify other components (Header) to refresh counters
             window.dispatchEvent(new CustomEvent('compliance-updated'));
@@ -89,10 +90,10 @@ const ReviewPolicy = () => {
 
     return (
         <div className="flex min-h-screen bg-[#f8fafc]">
-            <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
+            <ComplianceSidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
 
             <div className="flex-1 flex flex-col min-w-0">
-                <Header hideSearch />
+                <ComplianceHeader hideSearch />
 
                 <main className="flex-1 p-6 lg:p-8">
                     <div className="max-w-3xl mx-auto">
