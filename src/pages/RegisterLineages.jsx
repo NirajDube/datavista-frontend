@@ -18,7 +18,7 @@ function RegisterLineages() {
 
     useEffect(() => {
         getDataset().then((data) => setDatasetName(data));
-        apiClient.get("organization_units")
+        apiClient.get("datasets/organization_units")
             .then((response) => response.data)
             .then((data) => {
                 const filteredData = data.filter(unit => unit.unit_type === 'DEPARTMENT');
