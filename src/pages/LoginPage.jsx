@@ -8,13 +8,20 @@ const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({ email: '', password: '' });
   const navigate = useNavigate();
-  const { login, loading, error: authError } = useAuth();
+  const { login, loading, error: authError, user } = useAuth();
+
+  const roles = {
+    compliance_officer: "COMPLIANCE_OFFICER",
+    data_steward: "DATA_STEWARD"
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     // result will now be based on axios response from mock server
     const result = await login(formData.email, formData.password);
-    if (result.success) {
+    if (result.success && user && user.role === roles.data_steward) {
+      navigate('/dashboard');
+    } else if ( user.role === roles.compliance_officer) {
       navigate('/governance');
     }
   };
