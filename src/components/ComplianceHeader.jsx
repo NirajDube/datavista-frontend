@@ -77,7 +77,7 @@ function ComplianceHeader({ searchValue, onSearchChange, searchPlaceholder, hide
 
         {/* User Info */}
         <span className="hidden md:inline-block text-sm font-medium text-foreground">
-          {user ? `${user.name} (Compliance Officer)` : 'Loading...'}
+          {user ? `${user.name} (${user.role})` : 'Guest'}
         </span>
 
         {/* Logout Button */}
