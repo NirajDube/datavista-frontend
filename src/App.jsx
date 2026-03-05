@@ -12,6 +12,7 @@ import ReviewPolicy from './pages/ReviewPolicy';
 import RegisterLineages from './pages/RegisterLineages';
 import QualityBatchList from './pages/QualityBatchList';
 import DataQualityDashboard from './pages/DataQualityDashboard';
+import ViewPolicyDetails from './pages/ViewPolicyDetails';
 
 
 /**
@@ -100,6 +101,15 @@ function App() {
             element={
               <ProtectedRoute>
                 <ReviewPolicy />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/view-policy"
+            element={
+              <ProtectedRoute>
+                <ViewPolicyDetails />
               </ProtectedRoute>
             }
           />

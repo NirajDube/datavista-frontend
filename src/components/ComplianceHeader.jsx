@@ -22,10 +22,10 @@ function ComplianceHeader({ searchValue, onSearchChange, searchPlaceholder, hide
 
   const fetchViolationCount = async () => {
     try {
-      const response = await axios.get(`${API_BASE_URL}/compliance_reviews`);
+      const response = await axios.get(`${API_BASE_URL}/compliance-reports`);
       const reviews = response.data || [];
       // Filter strictly for violated status
-      const violations = reviews.filter(r => r.policy_status === 'Violated');
+      const violations = reviews.filter(r => r.policy_status === 'VIOLATED');
       setViolationCount(violations.length);
     } catch (error) {
       console.error('Error fetching violation count:', error);
@@ -39,7 +39,7 @@ function ComplianceHeader({ searchValue, onSearchChange, searchPlaceholder, hide
 
   return (
     <header className={`flex w-full gap-6 py-6 px-6 bg-background ${hideSearch ? 'justify-end' : 'justify-between'}`} style={{ borderBottom: '1px solid #e2e8f0', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
-      
+
       {/* Search Bar Section */}
       {!hideSearch && (
         <div className="flex w-full border border-input rounded-md relative">
@@ -59,7 +59,7 @@ function ComplianceHeader({ searchValue, onSearchChange, searchPlaceholder, hide
 
       {/* User Actions Section */}
       <div className="flex items-center gap-4 min-w-max">
-        
+
         {/* Permanent Violation Count Badge */}
         <div
           style={{

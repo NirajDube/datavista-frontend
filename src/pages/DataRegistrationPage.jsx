@@ -33,6 +33,7 @@ const DataRegistrationPage = () => {
     governance_rule: 'GDPR',
     retention_months: '',
     retention_days: '',
+    retention_seconds: '',
     is_masked: false
   });
 
@@ -101,7 +102,7 @@ const DataRegistrationPage = () => {
       return;
     }
 
-    const isRetentionMissing = !formData.retention_months || !formData.retention_days;
+    const isRetentionMissing = !formData.retention_months && !formData.retention_days && !formData.retention_seconds;
 
     if (isBasicInfoMissing || isRetentionMissing) {
       toast.error('Validation Error: Please fill all fields marked with *', {
@@ -142,7 +143,7 @@ const DataRegistrationPage = () => {
         },
         validation_rules: getMappedRules(),
         governance: {
-          retention_period: `${formData.retention_months}m ${formData.retention_days}d`,
+          retention_period: `${formData.retention_months}M ${formData.retention_days}D${formData.retention_seconds ? ` ${formData.retention_seconds}S` : ''}`,
           is_masked: formData.is_masked
         },
         version_id: 1,
@@ -190,7 +191,7 @@ const DataRegistrationPage = () => {
       setFormData({
         name: '', owner_unit_id: '', department: '', source_type: '',
         classification: 'INTERNAL', domain: '', description: '', owner_contact: '',
-        retention_months: '', retention_days: '', is_masked: false
+        retention_months: '', retention_days: '', retention_seconds: '', is_masked: false
       });
       setRules([]); setSchema([]); setSelectedFile(null);
     } catch (error) {
@@ -459,15 +460,10 @@ const DataRegistrationPage = () => {
                     <div className="space-y-2">
                       <label className="block text-xs font-bold text-slate-700 mb-2 uppercase">Retention Period <Required /></label>
                       <div className="flex gap-2">
-                        <input name="retention_months" type="number" value={formData.retention_months} onChange={handleInputChange} placeholder="Months" className="search-input !pl-4" />
-                        <input name="retention_days" type="number" value={formData.retention_days} onChange={handleInputChange} placeholder="Days" className="search-input !pl-4" />
+                        <input name="retention_months" type="number" min="0" value={formData.retention_months} onChange={handleInputChange} placeholder="Months" className="search-input !pl-4" />
+                        <input name="retention_days" type="number" min="0" value={formData.retention_days} onChange={handleInputChange} placeholder="Days" className="search-input !pl-4" />
+                        <input name="retention_seconds" type="number" min="0" value={formData.retention_seconds} onChange={handleInputChange} placeholder="Seconds" className="search-input !pl-4" />
                       </div>
-                    </div>
-                    <div className="flex items-end pb-2">
-                      <label className="flex items-center gap-3 cursor-pointer group">
-                        <input name="is_masked" type="checkbox" checked={formData.is_masked} onChange={handleInputChange} className="w-5 h-5 cursor-pointer" />
-                        <span className="text-sm font-semibold text-slate-700">User Data is Masked</span>
-                      </label>
                     </div>
                   </div>
                 </div>

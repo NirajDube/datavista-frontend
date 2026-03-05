@@ -59,7 +59,7 @@ function ComplianceSidebar({ isOpen, onClose }) {
               alt={item.label}
               onClick={() => { navigate(item.path); if (window.innerWidth < 1024) onClose(); }}
               className={`flex items-center gap-4 w-full p-4 rounded-xl transition-all relative group cursor-pointer
-                ${location.pathname === item.path || location.pathname === '/review-policy' ? 'bg-blue-600 text-white shadow-lg shadow-blue-900/20' : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'}
+                ${location.pathname === item.path || location.pathname === '/review-policy' || location.pathname === '/view-policy' ? 'bg-blue-600 text-white shadow-lg shadow-blue-900/20' : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'}
                 ${isCollapsed ? 'justify-center' : 'justify-start'}`}
             >
               <span className="shrink-0">{item.icon}</span>

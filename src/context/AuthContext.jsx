@@ -16,7 +16,7 @@ export function AuthProvider({ children }) {
     if (storedUser) {
       try {
         const parsedUser = JSON.parse(storedUser);
-        
+
         // Extract the actual JWT string from the stored object
         const tokenString = parsedUser.token?.token || parsedUser.token;
 
@@ -50,19 +50,19 @@ export function AuthProvider({ children }) {
     setError(null);
     setLoading(true);
     try {
-      const response = await apiClient.post("/auth/login", {
+      const response = await apiClient.post("http://localhost:9090/api/v1/auth/login", {
         email,
         password,
       });
 
       const tokenData = response.data; // This is { token: "..." }
-      const tokenString = tokenData.token; 
-      
+      const tokenString = tokenData.token;
+
       const decoded = jwtDecode(tokenString);
-      
+
       const userData = {
         email: email,
-        token: tokenData, 
+        token: tokenData,
         name: decoded.sub,      // Subject (usually username/email)
         role: decoded.roles[0], // First role in the array
         userId: decoded.userId,
