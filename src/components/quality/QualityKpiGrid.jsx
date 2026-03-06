@@ -1,48 +1,48 @@
 import React from 'react';
-import { FiActivity, FiShield, FiDatabase, FiTrendingUp } from 'react-icons/fi';
+import { FiActivity, FiShield, FiDatabase } from 'react-icons/fi';
 
-const QualityKpiGrid = ({ healthScore }) => {
-  const scoreValue = typeof healthScore === 'number' ? healthScore : 0;
-
+const QualityKpiGrid = ({ healthScore, status }) => {
+  const scoreValue = healthScore || 0;
+  
   const kpis = [
     { 
-      label: "Overall Health Score", 
+      label: "Quality Health Score", 
       value: `${scoreValue.toFixed(1)}%`, 
-      subtext: scoreValue > 80 ? "Above Target" : "Requires Attention",
+      subtext: scoreValue < 70 ? "Critical - Needs Action" : "Healthy Dataset",
       icon: <FiShield />, 
-      color: "text-[#3b82f6]", 
-      bg: "bg-[#eff6ff]",
+      color: scoreValue < 70 ? "text-rose-600" : "text-emerald-600", 
+      bg: scoreValue < 70 ? "bg-rose-50" : "bg-emerald-50"
     },
     { 
       label: "Execution Status", 
-      value: "Success", 
-      subtext: "Rule: NULL_CHECK",
+      value: status || "UNKNOWN", 
+      subtext: "Report fully generated",
       icon: <FiActivity />, 
-      color: "text-green-600", 
-      bg: "bg-green-50",
+      color: status === "FAILED" || status === "FAIL" ? "text-2xl font-bold text-[#1e293b]" : "text-2xl font-bold text-[#1e293b]", 
+      bg: status === "FAILED" || status === "FAIL" ? "text-2xl font-bold text-[#1e293b]" : "bg-emerald-50"
     },
     { 
       label: "Data Reliability", 
-      value: scoreValue > 90 ? "High" : "Medium", 
-      subtext: "Verified via Batch Job",
+      value: scoreValue > 80 ? "High" : "Medium", 
+      subtext: "Batch integrity check",
       icon: <FiDatabase />, 
-      color: "text-purple-600", 
-      bg: "bg-[#faf5ff]",
+      color: "text-2xl font-bold text-[#1e293b]", 
+      bg: "bg-blue-50"
     }
   ];
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-      {kpis.map((kpi, index) => (
-        <div key={index} className="bg-white p-8 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-6 hover:shadow-md transition-all duration-300">
-          <div className={`w-14 h-14 ${kpi.bg} ${kpi.color} rounded-xl flex items-center justify-center`}>
-            {React.cloneElement(kpi.icon, { size: 24 })}
-          </div>
-          <div>
-            <div className="text-4xl font-bold text-slate-800 tracking-tight">{kpi.value}</div>
-            <div className="text-slate-500 font-medium text-sm">{kpi.label}</div>
-            <p className="text-[10px] text-slate-400 mt-1 font-bold uppercase tracking-wider">{kpi.subtext}</p>
-          </div>
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      {kpis.map((kpi, idx) => (
+        <div key={idx} className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm flex flex-col items-start transition-all hover:shadow-md">
+           <div className="flex items-center justify-between w-full mb-6">
+              <div className={`${kpi.bg} ${kpi.color} w-14 h-14 rounded-2xl flex items-center justify-center text-2xl`}>
+                {kpi.icon}
+              </div>
+           </div>
+           <p className="text-[13px] font-bold text-slate-400 uppercase tracking-widest mb-1">{kpi.label}</p>
+           <h2 className={`text-3xl font-bold ${kpi.color} tracking-tight`}>{kpi.value}</h2>
+           <p className="text-[13px] text-slate-400 mt-3 font-medium italic">{kpi.subtext}</p>
         </div>
       ))}
     </div>

@@ -111,6 +111,14 @@ function App() {
               </ProtectedRoute>
             }
           />
+         
+         
+          <Route path="/quality/:id" 
+          element={
+          <ProtectedRoute>
+            <QualityBatchList />
+            </ProtectedRoute>
+          } />
 
           <Route
             path="/quality/:datasetId/:jobId"
