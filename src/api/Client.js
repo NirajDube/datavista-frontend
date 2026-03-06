@@ -8,7 +8,7 @@ import axios from 'axios';
 */
 
 const apiClient = axios.create({
-  baseURL: 'http://localhost:8089/api/v1',
+  baseURL: 'http://localhost:8081/api/v1',
   timeout: 10000,
   headers: {
     'Content-Type': 'application/json',
@@ -17,6 +17,16 @@ const apiClient = axios.create({
 
 apiClient.interceptors.request.use(
   (config) => {
+    // Attach userId header for user tracking across services
+    try {
+      const storedUser = localStorage.getItem('user');
+      if (storedUser) {
+        const parsed = JSON.parse(storedUser);
+        if (parsed?.userId) {
+          config.headers['X-User-Id'] = parsed.userId;
+        }
+      }
+    } catch (e) { /* ignore */ }
     return config;
   },
   (error) => Promise.reject(error)

@@ -43,10 +43,9 @@ const ComplianceDashboard = () => {
         navigate(`/review-policy?id=${review.id}`);
     };
 
-    // ─── VIEW ACTION ───
+    // ─── VIEW ACTION — opens full-page view ───
     const handleViewClick = (review) => {
-        setViewingReview(review);
-        setViewModalOpen(true);
+        navigate(`/view-policy?id=${review.id}`);
     };
 
     return (
@@ -154,7 +153,26 @@ const ComplianceDashboard = () => {
                                             <tr key={review.id} style={{ borderBottom: '1px solid #f8fafc' }}>
                                                 <td style={{ padding: '14px 16px', fontSize: '0.875rem', fontWeight: 500, color: '#1e293b' }}>{review.id}</td>
                                                 <td style={{ padding: '14px 16px', fontSize: '0.875rem', fontWeight: 500, color: '#1e293b' }}>{review.dataset_name}</td>
-                                                <td style={{ padding: '14px 16px', fontSize: '0.875rem', color: '#64748b' }}>Encryption Policy, Retention Policy</td>
+                                                <td style={{ padding: '14px 16px', fontSize: '0.875rem', color: '#64748b' }}>
+                                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                                                        <span>Retention Policy</span>
+                                                        {review.days_remaining !== undefined && review.days_remaining !== null && (
+                                                            <span style={{
+                                                                fontSize: '0.7rem', fontWeight: 700,
+                                                                padding: '2px 8px', borderRadius: '999px', display: 'inline-block', width: 'fit-content',
+                                                                background: review.days_remaining < 0 ? '#fef2f2' : review.days_remaining <= 30 ? '#fffbeb' : '#f0fdf4',
+                                                                color: review.days_remaining < 0 ? '#dc2626' : review.days_remaining <= 30 ? '#d97706' : '#16a34a',
+                                                                border: `1px solid ${review.days_remaining < 0 ? '#fee2e2' : review.days_remaining <= 30 ? '#fde68a' : '#dcfce7'}`
+                                                            }}>
+                                                                {review.days_remaining < 0
+                                                                    ? `⚠ Expired ${Math.abs(review.days_remaining)}d ago`
+                                                                    : review.days_remaining <= 30
+                                                                        ? `⚠ Expiring in ${review.days_remaining}d`
+                                                                        : `✓ ${review.days_remaining}d left`}
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                </td>
                                                 <td style={{ padding: '14px 16px' }}>
                                                     <span style={{ fontSize: '0.8rem', fontWeight: 600, color: review.policy_status === 'ACTIVE' ? '#16a34a' : review.policy_status === 'VIOLATED' ? '#dc2626' : '#ca8a04' }}>
                                                         {review.policy_status || 'UNDER_REVIEW'}
