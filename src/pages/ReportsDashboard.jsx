@@ -2,15 +2,18 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import toast from 'react-hot-toast';
+import { jsPDF } from 'jspdf';
+import autoTable from 'jspdf-autotable';
+
 import ReportSidebar from '../components/ReportSidebar';
 import ReportHeader from '../components/ReportHeader';
 import {
     FiFileText, FiDownload, FiEye, FiRefreshCw,
-    FiCheckCircle, FiAlertCircle, FiTrendingUp, FiPlus, FiActivity,
+    FiCheckCircle, FiAlertCircle, FiTrendingUp, FiPlus,
     FiCalendar, FiShield
 } from 'react-icons/fi';
 
-const BASE = 'http://localhost:8081/api/v1';
+const BASE = 'http://localhost:8089/api/v1';
 
 export default function ReportsDashboard() {
     const navigate = useNavigate();
@@ -48,6 +51,36 @@ export default function ReportsDashboard() {
         }
     };
 
+    // PDF Generation Helper
+    const handleDownloadPDF = (report) => {
+        const doc = new jsPDF();
+
+        doc.setFontSize(20);
+        doc.text(`Compliance Report: ${report.dataset_name}`, 14, 20);
+
+        autoTable(doc, {
+            startY: 30,
+            head: [['Field', 'Details']],
+            body: [
+                ['Status', report.compliance_status || 'N/A'],
+                ['Policy', report.policy_status || 'N/A'],
+                ['Retention', report.retention_period || 'N/A'],
+                ['Created At', report.created_at ? new Date(report.created_at).toLocaleString() : 'N/A'],
+            ],
+            theme: 'striped',
+        });
+
+        const finalY = doc.lastAutoTable.finalY + 10;
+        doc.setFontSize(12);
+        doc.text("Review Comment:", 14, finalY);
+        doc.setFontSize(10);
+        doc.text(report.review_comment || "No comments recorded.", 14, finalY + 7, { maxWidth: 180 });
+
+        doc.save(`report-${report.id}.pdf`);
+        toast.success("PDF generated!");
+    };
+
+    // --- Derived State & Styles ---
     const total = reports.length;
     const compliant = reports.filter(r => r.compliance_status === 'COMPLIANT').length;
     const nonCompliant = reports.filter(r => r.compliance_status === 'NON_COMPLIANT').length;
@@ -55,34 +88,10 @@ export default function ReportsDashboard() {
     const rate = total > 0 ? ((compliant / total) * 100).toFixed(1) : '0.0';
 
     const stats = [
-        {
-            label: 'Total Reports', value: total,
-            icon: <FiFileText size={22} />,
-            gradient: 'from-blue-500 to-blue-600',
-            bg: 'bg-blue-50', text: 'text-blue-600',
-            sub: 'All time records',
-        },
-        {
-            label: 'Compliant', value: compliant,
-            icon: <FiCheckCircle size={22} />,
-            gradient: 'from-emerald-500 to-emerald-600',
-            bg: 'bg-emerald-50', text: 'text-emerald-600',
-            sub: `${total > 0 ? ((compliant / total) * 100).toFixed(0) : 0}% of total`,
-        },
-        {
-            label: 'Non-Compliant', value: nonCompliant,
-            icon: <FiAlertCircle size={22} />,
-            gradient: 'from-red-500 to-red-600',
-            bg: 'bg-red-50', text: 'text-red-600',
-            sub: `${violated} policy violation${violated !== 1 ? 's' : ''}`,
-        },
-        {
-            label: 'Compliance Rate', value: `${rate}%`,
-            icon: <FiTrendingUp size={22} />,
-            gradient: 'from-purple-500 to-purple-600',
-            bg: 'bg-purple-50', text: 'text-purple-600',
-            sub: 'Overall score',
-        },
+        { label: 'Total Reports', value: total, icon: <FiFileText size={22} />, gradient: 'from-blue-500 to-blue-600', bg: 'bg-blue-50', text: 'text-blue-600', sub: 'All time records' },
+        { label: 'Compliant', value: compliant, icon: <FiCheckCircle size={22} />, gradient: 'from-emerald-500 to-emerald-600', bg: 'bg-emerald-50', text: 'text-emerald-600', sub: `${total > 0 ? ((compliant / total) * 100).toFixed(0) : 0}% of total` },
+        { label: 'Non-Compliant', value: nonCompliant, icon: <FiAlertCircle size={22} />, gradient: 'from-red-500 to-red-600', bg: 'bg-red-50', text: 'text-red-600', sub: `${violated} policy violation${violated !== 1 ? 's' : ''}` },
+        { label: 'Compliance Rate', value: `${rate}%`, icon: <FiTrendingUp size={22} />, gradient: 'from-purple-500 to-purple-600', bg: 'bg-purple-50', text: 'text-purple-600', sub: 'Overall score' },
     ];
 
     const complianceBadge = (s) => {
@@ -107,14 +116,11 @@ export default function ReportsDashboard() {
     return (
         <div className="flex min-h-screen bg-[#f1f5f9]">
             <ReportSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-
             <div className="flex-1 flex flex-col min-w-0">
                 <ReportHeader hideSearch />
-
                 <main className="flex-1 p-5 lg:p-8 overflow-auto">
                     <div className="max-w-[1400px] mx-auto space-y-6">
-
-                        {/* ── Page Header ── */}
+                        {/* Page Header */}
                         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white rounded-2xl px-7 py-5 border border-slate-100 shadow-sm">
                             <div className="flex items-center gap-4">
                                 <div className="w-11 h-11 rounded-xl bg-blue-50 flex items-center justify-center">
@@ -125,26 +131,12 @@ export default function ReportsDashboard() {
                                     <p className="text-sm text-slate-400 mt-0.5">View, download and generate system-wide compliance snapshots</p>
                                 </div>
                             </div>
-                            <div className="flex items-center gap-3">
-                                <button
-                                    onClick={fetchReports}
-                                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 text-sm font-semibold hover:bg-slate-50 transition-all"
-                                >
-                                    <FiRefreshCw size={15} /> Refresh
-                                </button>
-                                <button
-                                    onClick={handleGenerate}
-                                    disabled={generating}
-                                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition-all shadow-lg shadow-blue-900/20 disabled:opacity-60"
-                                >
-                                    {generating
-                                        ? <><FiActivity size={15} className="animate-pulse" /> Generating...</>
-                                        : <><FiPlus size={15} /> Generate Snapshot</>}
-                                </button>
-                            </div>
+                            <button onClick={fetchReports} className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 text-sm font-semibold hover:bg-slate-50 transition-all">
+                                <FiRefreshCw size={15} /> Refresh
+                            </button>
                         </div>
 
-                        {/* ── Stat Cards ── */}
+                        {/* Stat Cards */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                             {stats.map((s, i) => (
                                 <div key={i} className="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm hover:shadow-md transition-shadow group">
@@ -160,10 +152,8 @@ export default function ReportsDashboard() {
                             ))}
                         </div>
 
-                        {/* ── Reports Table ── */}
+                        {/* Reports Table */}
                         <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-
-                            {/* Table header */}
                             <div className="px-6 py-5 border-b border-slate-50 flex items-center justify-between">
                                 <div className="flex items-center gap-3">
                                     <div className="w-9 h-9 rounded-xl bg-blue-50 flex items-center justify-center text-blue-500">
@@ -174,32 +164,17 @@ export default function ReportsDashboard() {
                                         <p className="text-xs text-slate-400">{total} record{total !== 1 ? 's' : ''} found</p>
                                     </div>
                                 </div>
-                                <div className="flex items-center gap-2">
-                                    <FiCalendar size={14} className="text-slate-400" />
-                                    <span className="text-xs text-slate-400">
-                                        {new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
-                                    </span>
-                                </div>
                             </div>
 
                             {loading ? (
                                 <div className="flex items-center justify-center py-20 gap-4">
                                     <div className="w-8 h-8 border-[3px] border-blue-500 border-t-transparent rounded-full animate-spin" />
-                                    <span className="text-slate-400 text-sm font-medium">Loading reports...</span>
                                 </div>
                             ) : reports.length === 0 ? (
                                 <div className="flex flex-col items-center justify-center py-20 gap-4">
-                                    <div className="w-16 h-16 rounded-2xl bg-slate-50 flex items-center justify-center">
-                                        <FiFileText size={30} className="text-slate-300" />
-                                    </div>
-                                    <div className="text-center">
-                                        <p className="text-slate-500 font-semibold">No reports yet</p>
-                                        <p className="text-slate-400 text-sm mt-1">Click <strong>Generate Snapshot</strong> to create one</p>
-                                    </div>
-                                    <button
-                                        onClick={handleGenerate}
-                                        className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700 transition-colors"
-                                    >
+                                    <FiFileText size={30} className="text-slate-300" />
+                                    <p className="text-slate-500 font-semibold">No reports yet</p>
+                                    <button onClick={handleGenerate} className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700 transition-colors">
                                         <FiPlus size={14} /> Generate First Snapshot
                                     </button>
                                 </div>
@@ -208,7 +183,7 @@ export default function ReportsDashboard() {
                                     <table className="w-full text-sm" style={{ minWidth: '860px' }}>
                                         <thead>
                                             <tr className="border-b border-slate-50 bg-slate-50/80">
-                                                {['#', 'Dataset', 'Retention', 'Policy Status', 'Compliance', 'Expiry Date', 'Days Left', 'Created At', ''].map(h => (
+                                                {['#', 'Dataset', 'Policy Status', 'Compliance', 'Days Left', 'Created At', ''].map(h => (
                                                     <th key={h} className="px-5 py-3.5 text-left text-[10px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">{h}</th>
                                                 ))}
                                             </tr>
@@ -218,57 +193,21 @@ export default function ReportsDashboard() {
                                                 const badge = complianceBadge(r.compliance_status);
                                                 const days = daysBadge(r.days_remaining);
                                                 return (
-                                                    <tr
-                                                        key={r.id}
-                                                        className="border-b border-slate-50 hover:bg-blue-50/30 transition-colors group cursor-pointer"
-                                                        onClick={() => navigate(`/reports/${r.id}`)}
-                                                    >
-                                                        <td className="px-5 py-4">
-                                                            <span className="text-xs font-mono font-bold text-slate-300">#{idx + 1}</span>
-                                                        </td>
-                                                        <td className="px-5 py-4">
-                                                            <div className="flex items-center gap-3">
-                                                                <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
-                                                                    <FiShield size={14} className="text-blue-400" />
-                                                                </div>
-                                                                <span className="font-semibold text-slate-800 group-hover:text-blue-600 transition-colors">{r.dataset_name}</span>
-                                                            </div>
-                                                        </td>
-                                                        <td className="px-5 py-4 text-slate-500 text-xs font-medium">{r.retention_period || '—'}</td>
-                                                        <td className={`px-5 py-4 text-sm ${policyBadge(r.policy_status)}`}>{r.policy_status || 'UNDER_REVIEW'}</td>
+                                                    <tr key={r.id} className="border-b border-slate-50 hover:bg-blue-50/30 transition-colors group cursor-pointer" onClick={() => navigate(`/reports/${r.id}`)}>
+                                                        <td className="px-5 py-4"><span className="text-xs font-mono font-bold text-slate-300">#{idx + 1}</span></td>
+                                                        <td className="px-5 py-4 font-semibold text-slate-800">{r.dataset_name}</td>
+                                                        <td className={`px-5 py-4 text-sm ${policyBadge(r.policy_status)}`}>{r.policy_status}</td>
                                                         <td className="px-5 py-4">
                                                             <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full border ${badge.cls}`}>
-                                                                <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${badge.dot}`} />
-                                                                {r.compliance_status || 'PENDING'}
+                                                                <span className={`w-1.5 h-1.5 rounded-full ${badge.dot}`} /> {r.compliance_status}
                                                             </span>
                                                         </td>
-                                                        <td className="px-5 py-4 text-slate-500 text-xs whitespace-nowrap">{r.expiry_date || '—'}</td>
-                                                        <td className="px-5 py-4">
-                                                            {days ? (
-                                                                <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full border ${days.cls}`}>{days.label}</span>
-                                                            ) : '—'}
-                                                        </td>
-                                                        <td className="px-5 py-4 text-slate-400 text-xs whitespace-nowrap">
-                                                            {r.created_at ? new Date(r.created_at).toLocaleString() : '—'}
-                                                        </td>
+                                                        <td className="px-5 py-4">{days ? <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full border ${days.cls}`}>{days.label}</span> : '—'}</td>
+                                                        <td className="px-5 py-4 text-slate-400 text-xs">{new Date(r.created_at).toLocaleString()}</td>
                                                         <td className="px-5 py-4" onClick={e => e.stopPropagation()}>
-                                                            <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                                <button
-                                                                    onClick={() => navigate(`/reports/${r.id}`)}
-                                                                    className="p-2 rounded-lg text-blue-500 hover:bg-blue-50 transition-colors"
-                                                                    title="View"
-                                                                ><FiEye size={15} /></button>
-                                                                <button
-                                                                    onClick={() => {
-                                                                        const blob = new Blob([JSON.stringify(r, null, 2)], { type: 'application/json' });
-                                                                        const url = URL.createObjectURL(blob);
-                                                                        const a = document.createElement('a');
-                                                                        a.href = url; a.download = `report-${r.id}.json`; a.click();
-                                                                        URL.revokeObjectURL(url);
-                                                                    }}
-                                                                    className="p-2 rounded-lg text-slate-400 hover:bg-slate-100 transition-colors"
-                                                                    title="Download"
-                                                                ><FiDownload size={15} /></button>
+                                                            <div className="flex items-center gap-1">
+                                                                <button onClick={() => navigate(`/reports/${r.id}`)} className="p-2 rounded-lg text-blue-500 hover:bg-blue-50" title="View"><FiEye size={15} /></button>
+                                                                <button onClick={() => handleDownloadPDF(r)} className="p-2 rounded-lg text-slate-400 hover:bg-slate-100 transition-colors" title="Download PDF"><FiDownload size={15} /></button>
                                                             </div>
                                                         </td>
                                                     </tr>
@@ -279,7 +218,6 @@ export default function ReportsDashboard() {
                                 </div>
                             )}
                         </div>
-
                     </div>
                 </main>
             </div>

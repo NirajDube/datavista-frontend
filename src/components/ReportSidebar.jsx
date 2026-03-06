@@ -6,7 +6,7 @@ import smallLogo from '../assets/head-logo.png';
 
 const navItems = [
     { id: 'reports', label: 'Compliance Reports', icon: <FiFileText size={22} />, path: '/reports' },
-    { id: 'audit', label: 'Audit Logs', icon: <FiList size={22} />, path: '/audit-logs' },
+    // { id: 'audit', label: 'Audit Logs', icon: <FiList size={22} />, path: '/audit-logs' },
 ];
 
 function ReportSidebar({ isOpen, onClose }) {
@@ -74,3 +74,6 @@ function ReportSidebar({ isOpen, onClose }) {
 }
 
 export default ReportSidebar;
+
+
+
