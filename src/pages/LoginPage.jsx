@@ -18,10 +18,12 @@ const LoginPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     const result = await login(formData.email, formData.password);
-    if (result.success && user && user.role === roles.data_steward) {
-      navigate('/dashboard');
-    } else if ( user.role === roles.compliance_officer) {
-      navigate('/governance');
+    if (result.success && result.user) {
+      if (result.user.role === roles.compliance_officer) {
+        navigate('/governance');
+      } else if (result.user.role === roles.data_steward) {
+        navigate('/dashboard');
+      }
     }
   };
 

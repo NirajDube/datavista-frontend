@@ -50,21 +50,21 @@ export function AuthProvider({ children }) {
     setError(null);
     setLoading(true);
     try {
-      const response = await apiClient.post("http://localhost:9090/api/v1/auth/login", {
+      const response = await apiClient.post("auth/login", {
         email,
         password,
       });
 
-      const tokenData = response.data; // This is { token: "..." }
-      const tokenString = tokenData.token;
+      const res = response.data; // This is { token: "..." }
+      const tokenString = res.token;
 
       const decoded = jwtDecode(tokenString);
 
       const userData = {
         email: email,
-        token: tokenData,
-        name: decoded.sub,      // Subject (usually username/email)
-        role: decoded.roles[0], // First role in the array
+        token: res.token,
+        name: res.username,      // Subject (usually username/email)
+        role: res.role[0].name, // First role in the array
         userId: decoded.userId,
         loginTime: new Date().toISOString(),
       };
