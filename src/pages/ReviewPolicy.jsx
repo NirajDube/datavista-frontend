@@ -7,6 +7,28 @@ import axios from 'axios';
 import toast from 'react-hot-toast';
 import { FiArrowLeft, FiCheckCircle, FiAlertCircle, FiSave, FiShield, FiActivity, FiUser, FiMail, FiAtSign, FiPhone } from 'react-icons/fi';
 
+// Parses "XM YD" retention + created_at → precise expiry → correct status
+const getRetentionStatus = (createdAt, retentionPeriod) => {
+    if (!createdAt || !retentionPeriod) return null;
+    try {
+        const match = retentionPeriod.match(/(?:(\d+)M)?\s*(?:(\d+)D)?/i);
+        if (!match) return null;
+        const expiry = new Date(createdAt);
+        expiry.setMonth(expiry.getMonth() + parseInt(match[1] || '0'));
+        expiry.setDate(expiry.getDate() + parseInt(match[2] || '0'));
+        const now = new Date();
+        if (expiry < now) return { label: 'Expired', cls: 'bg-red-100 text-red-700 border border-red-200', icon: '⛔' };
+        const midnight = new Date(); midnight.setHours(23, 59, 59, 999);
+        if (expiry <= midnight) return { label: 'Expiring today', cls: 'bg-amber-100 text-amber-700 border border-amber-200', icon: '⚠' };
+        const expiryDateLocal = new Date(expiry);
+        expiryDateLocal.setHours(0, 0, 0, 0);
+        const todayLocal = new Date(now);
+        todayLocal.setHours(0, 0, 0, 0);
+        const days = Math.round((expiryDateLocal - todayLocal) / 86400000);
+        return { label: `Expiring in ${days} days`, cls: 'bg-amber-100 text-amber-700 border border-amber-200', icon: '⚠' };
+    } catch { return null; }
+};
+
 const ReviewPolicy = () => {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
@@ -139,7 +161,7 @@ const ReviewPolicy = () => {
                                         <div className="flex items-center gap-4 px-5 py-3">
                                             <div className="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center text-blue-500 flex-shrink-0"><FiUser size={15} /></div>
                                             <span className="text-xs font-bold text-slate-400 uppercase tracking-widest w-24 flex-shrink-0">Full Name</span>
-                                            <span className="font-semibold text-slate-800 text-sm">
+                                            <span className="font-semibold text-slate-800 text-sm truncate">
                                                 {reviewData?.registered_by
                                                     ? `${reviewData.registered_by.first_name ?? ''} ${reviewData.registered_by.last_name ?? ''}`.trim() || 'N/A'
                                                     : 'N/A'}
@@ -148,7 +170,7 @@ const ReviewPolicy = () => {
                                         <div className="flex items-center gap-4 px-5 py-3">
                                             <div className="w-8 h-8 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-500 flex-shrink-0"><FiMail size={15} /></div>
                                             <span className="text-xs font-bold text-slate-400 uppercase tracking-widest w-24 flex-shrink-0">Email</span>
-                                            <span className="font-semibold text-slate-800 text-sm">{reviewData?.registered_by?.email || 'N/A'}</span>
+                                            <span className="font-semibold text-slate-800 text-sm truncate">{reviewData?.registered_by?.email || 'N/A'}</span>
                                         </div>
                                         <div className="flex items-center gap-4 px-5 py-3">
                                             <div className="w-8 h-8 rounded-full bg-orange-50 flex items-center justify-center text-orange-500 flex-shrink-0"><FiPhone size={15} /></div>
@@ -187,21 +209,15 @@ const ReviewPolicy = () => {
                                                         {new Date(reviewData.expiry_date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
                                                     </span>
                                                 </div>
-                                                {reviewData.days_remaining !== null && (
-                                                    <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold ${reviewData.days_remaining < 0
-                                                        ? 'bg-red-100 text-red-700 border border-red-200'
-                                                        : reviewData.days_remaining <= 30
-                                                            ? 'bg-amber-100 text-amber-700 border border-amber-200'
-                                                            : 'bg-blue-50 text-blue-700 border border-blue-100'
-                                                        }`}>
-                                                        {reviewData.days_remaining < 0
-                                                            ? `⚠ Expired ${Math.abs(reviewData.days_remaining)} days ago`
-                                                            : reviewData.days_remaining <= 30
-                                                                ? `⚠ Expiring soon — ${reviewData.days_remaining} days left`
-                                                                : `✓ ${reviewData.days_remaining} days remaining`
-                                                        }
-                                                    </div>
-                                                )}
+                                                {(() => {
+                                                    const s = getRetentionStatus(reviewData.created_at, reviewData.retention_period);
+                                                    if (!s) return null;
+                                                    return (
+                                                        <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold ${s.cls}`}>
+                                                            {s.icon} {s.label}
+                                                        </div>
+                                                    );
+                                                })()}
                                             </div>
                                         )}
                                     </div>

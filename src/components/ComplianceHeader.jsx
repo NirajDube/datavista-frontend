@@ -38,7 +38,7 @@ function ComplianceHeader({ searchValue, onSearchChange, searchPlaceholder, hide
   };
 
   return (
-    <header className={`flex w-full gap-6 py-6 px-6 bg-background ${hideSearch ? 'justify-end' : 'justify-between'}`} style={{ borderBottom: '1px solid #e2e8f0', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
+    <header className={`sticky top-0 z-40 flex w-full gap-6 py-6 px-6 bg-background ${hideSearch ? 'justify-end' : 'justify-between'}`} style={{ borderBottom: '1px solid #e2e8f0', boxShadow: '0 1px 3px rgba(0,0,0,0.04)', background: '#f8fafc' }}>
 
       {/* Search Bar Section */}
       {!hideSearch && (
