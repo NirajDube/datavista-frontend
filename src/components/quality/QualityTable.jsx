@@ -3,61 +3,65 @@ import { FiInfo, FiHash, FiDatabase } from 'react-icons/fi';
 
 const QualityTable = ({ data }) => {
   return (
-    <div className="w-full overflow-hidden">
-      <table className="w-full text-left border-collapse">
+    <div className="w-full overflow-x-auto">
+      <table className="w-full text-left">
         <thead>
-          <tr className="bg-slate-50/50 border-b border-slate-100">
-            <th className="px-8 py-5 text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">Rule ID</th>
-            <th className="px-8 py-5 text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">Field Analysis</th>
-            <th className="px-8 py-5 text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">Integrity Score</th>
-            <th className="px-8 py-5 text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">Status</th>
-            <th className="px-8 py-5 text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">Details</th>
+          <tr className="text-slate-400 text-sm font-semibold border-t border-b border-slate-50 bg-slate-50/50">
+            <th className="px-8 py-4 text-[10px] font-bold uppercase tracking-widest">
+              <div className="flex items-center gap-2"><FiHash className="text-blue-400" /> Rule ID</div>
+            </th>
+            <th className="px-8 py-4 text-[10px] font-bold uppercase tracking-widest">Field Analysis</th>
+            <th className="px-8 py-4 text-[10px] font-bold uppercase tracking-widest">Integrity Score</th>
+            <th className="px-8 py-4 text-[10px] font-bold uppercase tracking-widest">Status</th>
+            <th className="px-8 py-4 text-[10px] font-bold uppercase tracking-widest">Details</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-50">
+        <tbody className="text-slate-700">
           {data && data.length > 0 ? data.map((check) => (
-            <tr key={check.id} className="hover:bg-slate-50 transition-all duration-200 group">
-              <td className="px-8 py-6 text-xs font-bold text-slate-400">#{check.id}</td>
-              <td className="px-8 py-6">
+            <tr key={check.id} className="border-b border-slate-50 last:border-0 hover:bg-slate-50/30 transition-colors group">
+              <td className="px-8 py-5 text-sm font-bold text-slate-400 group-hover:text-blue-600 transition-colors">#{check.id}</td>
+              <td className="px-8 py-5">
                 <div className="flex flex-col">
-                  {/* Field name with high-contrast slate-800 */}
-                  <span className="text-sm font-bold text-slate-800 uppercase tracking-tight">
-                    {check.fieldName ?? check.fieldname ?? check.field_name ?? "Unknown Field"}
+                  <span className="font-bold text-slate-800">
+                    {check.field_name}
                   </span>
-                  {/* Type badge styling */}
-                  <span className="text-[9px] text-slate-400 font-bold uppercase tracking-widest mt-1">
-                    Type: {check.ruleType ?? check.ruletype ?? check.rule_type ?? "CHECK"}
+                  <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mt-0.5">
+                    Type: {check.rule_type}
                   </span>
                 </div>
               </td>
-              <td className="px-8 py-6">
+              <td className="px-8 py-5">
                 <div className="flex items-center gap-4">
-                  <div className="flex-1 min-w-[120px] bg-slate-100 h-2 rounded-full overflow-hidden">
+                  <div className="flex-1 min-w-[110px] bg-slate-100 h-2 rounded-full overflow-hidden">
                     <div 
-                      className={`h-full transition-all duration-700 ${check.score >= 70 ? 'bg-emerald-500' : 'bg-rose-500'}`}
+                      className={`h-full transition-all duration-1000 ease-out ${
+                        check.score >= 70 ? 'bg-green-500' : 'bg-red-500'
+                      }`}
                       style={{ width: `${check.score}%` }}
                     />
                   </div>
                   <span className="text-xs font-bold text-slate-800 w-10">{check.score}%</span>
                 </div>
               </td>
-              <td className="px-8 py-6">
-                <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border font-bold text-[10px] tracking-widest ${
-                  check.status === 'PASS' 
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-100' 
-                    : 'bg-rose-50 text-rose-700 border-rose-100'
+              <td className="px-8 py-5">
+                <span className={`font-bold uppercase text-[10px] tracking-widest ${
+                  check.status.toLowerCase() === 'pass' ? 'text-green-500' : 'text-red-500'
                 }`}>
                   {check.status}
-                </div>
+                </span>
               </td>
-              <td className="px-8 py-6 text-xs font-medium text-slate-500 italic">
-                {check.description ?? "No details provided for this rule"}
+              <td className="px-8 py-5">
+                <div className="flex items-center gap-2 text-slate-500">
+                  <FiInfo size={14} className="text-slate-300" />
+                  <span className="text-xs font-medium text-slate-400 italic">{check.description}</span>
+                </div>
               </td>
             </tr>
           )) : (
             <tr>
-              <td colSpan="5" className="py-24 text-center text-slate-400 font-bold uppercase tracking-[0.2em] text-xs">
-                No Validation Checks Found
+              <td colSpan="5" className="px-8 py-10 text-center text-slate-400 italic">
+                <FiDatabase className="mx-auto mb-2 opacity-20" size={32} />
+                No Analysis Records Found
               </td>
             </tr>
           )}

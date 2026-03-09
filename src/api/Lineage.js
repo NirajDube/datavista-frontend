@@ -1,0 +1,54 @@
+import apiClient from "./Client";
+
+/**
+ * Fetch lineage for a dataset.
+ * Server endpoint: GET /api/v1/datasets/{datasetId}/lineages
+ *
+ * @param {number|string} datasetId
+ * @returns {Promise<{nodes: Array, edges: Array, upstream?: Array, downstream?: Array}>}
+ **/
+
+export async function getLineage(datasetId) {
+  if (!datasetId && datasetId !== 0) {
+    throw new Error('datasetId is required for getLineage');
+  }
+
+  try {
+    const res = await apiClient.get(`datasets/${datasetId}/lineages`);
+
+    const api = res.data || {};
+
+    const nodeMap = new Map();
+    (api.nodes ?? []).forEach((n) => {
+      if (!nodeMap.has(n.id)) nodeMap.set(n.id, n);
+    });
+
+    const edgeKey = (e) => `${e.source}::${e.target}`;
+    const edgeMap = new Map();
+    (api.edges ?? []).forEach((e) => {
+      const key = edgeKey(e);
+      if (!edgeMap.has(key)) edgeMap.set(key, e);
+    });
+
+    return {
+      upstream: api.upstream ?? [],
+      downstream: api.downstream ?? [],
+      nodes: Array.from(nodeMap.values()),
+      edges: Array.from(edgeMap.values()),
+    };
+  } catch (error) {
+    console.error('Error fetching lineage data:', error);
+    throw error;
+  }
+}
+
+
+export function getDataset() {
+    
+    return apiClient.get('/datasets')
+        .then(response => response.data)
+        .catch(error => {
+            console.error('Error fetching datasets:', error);
+            throw error;
+        });
+}

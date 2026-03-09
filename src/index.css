@@ -379,20 +379,3 @@ option {
 option:first-of-type {
   border-radius: 8px 8px 0 0;
 }
-@media print {
-    /* Hide the navigation, sidebar, and buttons in the PDF */
-    .print\:hidden, nav, aside, header, button {
-        display: none !important;
-    }
-
-    /* Force the report content to take full page width */
-    #report-content {
-        display: block !important;
-        box-shadow: none !important;
-        border: none !important;
-        width: 100% !important;
-        margin: 0 !important;
-        padding: 40px !important;
-        color: black !important; /* Forces black text for readability */
-    }
-}
