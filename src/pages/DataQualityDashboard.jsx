@@ -15,7 +15,7 @@ const DataQualityDashboard = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
   useEffect(() => {
-    axios.get(`http://localhost:9090/api/v1/quality/dataset/${datasetId}/quality-checks/${jobId}/report`)
+    axios.get(`http://localhost:9090/api/v1/quality/datasets/${datasetId}/quality-checks/${jobId}/report`)
       .then(res => setReport(res.data))
       .catch(err => console.error("Error fetching report:", err));
   }, [datasetId, jobId]);

@@ -50,7 +50,7 @@ export function AuthProvider({ children }) {
     setError(null);
     setLoading(true);
     try {
-      const response = await apiClient.post("http://localhost:9090/api/v1/auth/login", {
+      const response = await apiClient.post("auth/login", {
         email,
         password,
       });

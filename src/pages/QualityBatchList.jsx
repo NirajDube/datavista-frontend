@@ -30,7 +30,7 @@ const QualityBatchList = () => {
 
   // 1. Fetch all available datasets for the dropdown
   useEffect(() => {
-    axios.get('http://localhost:9090/api/v1/quality/dataset')
+    axios.get('http://localhost:9090/api/v1/quality/datasets')
       .then(res => setDatasets(Array.isArray(res.data) ? res.data : []))
       .catch(err => console.error('Error fetching datasets:', err));
   }, []);
@@ -45,7 +45,7 @@ const QualityBatchList = () => {
 
     const fetchBatches = () => {
       if (!id) return;
-      axios.get(`http://localhost:9090/api/v1/quality/dataset/${id}/quality-checks`)
+      axios.get(`http://localhost:9090/api/v1/quality/datasets/${id}/quality-checks`)
         .then(response => {
           const data = Array.isArray(response.data) ? response.data : [];
           // Sort by jobId descending so the newest jobs appear first
@@ -64,7 +64,7 @@ const QualityBatchList = () => {
   return (
     <div className="flex min-h-screen bg-[#f8fafc] font-inter text-[#1e293b]">
       <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
-      
+
       <div className="flex-1 flex flex-col min-w-0">
         <header className="header-with-toggle border-b border-slate-100 bg-white">
           <SidebarToggle isOpen={isSidebarOpen} onToggle={() => setIsSidebarOpen(!isSidebarOpen)} />
@@ -73,15 +73,15 @@ const QualityBatchList = () => {
 
         <main className="flex-1 p-8">
           <div className="max-w-7xl mx-auto">
-            
+
             {/* Header Section with Dropdown Filter */}
             <div className="flex justify-between items-center mb-10">
               <div className="flex items-center gap-4">
                 <h1 className="text-2xl font-bold text-[#1e293b] tracking-tight">Quality Analysis</h1>
-                
+
                 <div className="relative" ref={dropdownRef}>
-                  <button 
-                    onClick={() => setIsDropdownOpen(!isDropdownOpen)} 
+                  <button
+                    onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                     className="flex items-center gap-2 px-3 py-2 border border-slate-200 rounded-xl bg-white text-sm text-slate-700 font-semibold shadow-sm hover:bg-slate-50 hover:border-slate-300 transition-all"
                   >
                     <FiFilter className="text-slate-400" size={14} />
@@ -92,12 +92,12 @@ const QualityBatchList = () => {
                   {isDropdownOpen && (
                     <div className="absolute top-full left-0 mt-2 w-64 bg-white border border-slate-100 rounded-2xl shadow-xl z-50 max-h-60 overflow-y-auto">
                       {datasets.map(ds => (
-                        <div 
-                          key={ds.id} 
-                          onClick={() => { navigate(`/quality/${ds.id}`); setIsDropdownOpen(false); }} 
+                        <div
+                          key={ds.id}
+                          onClick={() => { navigate(`/quality/${ds.id}`); setIsDropdownOpen(false); }}
                           className="px-4 py-3 hover:bg-slate-50 cursor-pointer flex justify-between text-sm font-semibold text-slate-700 border-b border-slate-50 last:border-0"
                         >
-                          {ds.name || ds.tableName} 
+                          {ds.name || ds.tableName}
                           {id?.toString() === ds.id.toString() && <FiCheck className="text-emerald-600" />}
                         </div>
                       ))}
@@ -123,47 +123,49 @@ const QualityBatchList = () => {
               {batches
                 .filter(b => (b.status || '').toLowerCase().includes(searchTerm.toLowerCase()))
                 .map(batch => (
-                <div 
-                  key={batch.jobId} 
-                  onClick={() => navigate(`/quality/${id}/${batch.jobId}`)} // Navigates to the report
-                  className="bg-white border border-slate-100 rounded-3xl p-8 shadow-sm hover:shadow-md cursor-pointer transition-all relative group"
-                >
-                  <div className="flex justify-between mb-8">
-                    <div className="w-10 h-10 bg-slate-50 text-slate-700 rounded-xl flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-colors">
-                      <FiHardDrive size={20} />
+                  <div
+                    key={batch.jobId}
+                    onClick={() => navigate(`/quality/${id}/${batch.jobId}`)} // Navigates to the report
+                    className="bg-white border border-slate-100 rounded-3xl p-8 shadow-sm hover:shadow-md cursor-pointer transition-all relative group"
+                  >
+                    <div className="flex justify-between mb-8">
+                      <div className="w-10 h-10 bg-slate-50 text-slate-700 rounded-xl flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                        <FiHardDrive size={20} />
+                      </div>
+                      {/* Status Badge mapping to FAIL/FAILED or COMPLETED */}
+                      <span className={`text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest ${batch.status === 'FAILED' || batch.status === 'FAIL' ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-600'
+                        }`}>
+                        {batch.status}
+                      </span>
                     </div>
-                    {/* Status Badge mapping to FAIL/FAILED or COMPLETED */}
-                    <span className={`text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest ${
-                      batch.status === 'FAILED' || batch.status === 'FAIL' ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-600'
-                    }`}>
-                      {batch.status}
-                    </span>
-                  </div>
 
-                  <h3 className="text-xl font-bold text-slate-800 mb-1">{batch.datasetName}</h3>
-                  <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest truncate">{batch.datasetFqn}</p>
+                    <h3 className="text-xl font-bold text-slate-800 mb-1">{batch.datasetName}</h3>
+                    <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest truncate">{batch.datasetFqn}</p>
 
-                  <div className="flex items-center gap-12 pt-6 mt-8 border-t border-slate-100">
-                    <div>
-                      <p className="text-[10px] uppercase text-slate-400 font-bold mb-1 tracking-widest">Health Score</p>
-                      {/* Color coding health score based on threshold */}
-                      <p className={`text-2xl font-bold ${batch.healthScore < 70 ? 'text-rose-600' : 'text-emerald-600'}`}>
-                        {batch.healthScore}%
-                      </p>
+                    <div className="flex items-center gap-12 pt-6 mt-8 border-t border-slate-100">
+                      <div>
+                        <p className="text-[10px] uppercase text-slate-400 font-bold mb-1 tracking-widest">Health Score</p>
+                        {/* Color coding health score based on threshold */}
+                        <p className={`text-2xl font-bold ${batch.healthScore < 70 ? 'text-rose-600' : 'text-emerald-600'}`}>
+                          {batch.healthScore}%
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] uppercase text-slate-400 font-bold mb-1 tracking-widest">Job ID</p>
+                        <p className="text-2xl font-bold text-slate-800">#{batch.jobId}</p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="text-[10px] uppercase text-slate-400 font-bold mb-1 tracking-widest">Job ID</p>
-                      <p className="text-2xl font-bold text-slate-800">#{batch.jobId}</p>
+
+                    {/* Timestamp Display */}
+                    <div className="absolute bottom-8 right-8 flex items-center gap-1 text-[9px] text-slate-600 font-bold uppercase tracking-[0.15em]">
+                      <FiClock size={12} />
+                      {batch.createdAt ? new Date(batch.createdAt).toLocaleDateString() : 'N/A'}
+                    </div>
+                    <div className="text-xs text-slate-700 font-black tabular-nums">
+                      {batch.createdAt ? new Date(batch.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
                     </div>
                   </div>
-
-                  {/* Timestamp Display */}
-                  <div className="absolute bottom-8 right-8 flex items-center gap-1 text-[9px] text-slate-400 font-bold uppercase tracking-[0.15em]">
-                    <FiClock size={12} />
-                    {batch.createdAt ? new Date(batch.createdAt).toLocaleDateString() : 'N/A'}
-                  </div>
-                </div>
-              ))}
+                ))}
             </div>
 
             {/* Empty State */}
