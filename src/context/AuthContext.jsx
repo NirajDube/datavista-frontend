@@ -64,7 +64,7 @@ export function AuthProvider({ children }) {
         email: email,
         token: res.token,
         name: res.username,      // Subject (usually username/email)
-        role: res.role[0].name, // First role in the array
+        role: res.roles[0], // First role in the array
         userId: decoded.userId,
         loginTime: new Date().toISOString(),
       };

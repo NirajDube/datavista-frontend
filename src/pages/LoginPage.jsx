@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { FiMail, FiLock, FiEye, FiEyeOff, FiArrowRight } from 'react-icons/fi';
 import logo from '../assets/logo.png';
+import toast from 'react-hot-toast';
 
 const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -12,7 +13,8 @@ const LoginPage = () => {
 
   const roles = {
     compliance_officer: "COMPLIANCE_OFFICER",
-    data_steward: "DATA_STEWARD"
+    data_steward: "DATA_STEWARD",
+    data_analyst: "DATA_ANALYST"
   };
 
   const handleSubmit = async (e) => {
@@ -23,6 +25,10 @@ const LoginPage = () => {
         navigate('/governance');
       } else if (result.user.role === roles.data_steward) {
         navigate('/dashboard');
+      } else if (result.user.role === roles.data_analyst) {
+        navigate('/reports');
+      } else {
+        toast.error('Unknown user role.');
       }
     }
   };

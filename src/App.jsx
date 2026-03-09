@@ -14,7 +14,7 @@ import QualityBatchList from './pages/QualityBatchList';
 import DataQualityDashboard from './pages/DataQualityDashboard';
 import ViewPolicyDetails from './pages/ViewPolicyDetails';
 import ReportsDashboard from './pages/ReportsDashboard';
-import ReportDetail from './pages/ReportDetail';
+import ReportDetail from './pages/ReportDetails';
 
 
 /**
