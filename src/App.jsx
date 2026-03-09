@@ -13,6 +13,8 @@ import RegisterLineages from './pages/RegisterLineages';
 import QualityBatchList from './pages/QualityBatchList';
 import DataQualityDashboard from './pages/DataQualityDashboard';
 import ViewPolicyDetails from './pages/ViewPolicyDetails';
+import ReportsDashboard from './pages/ReportsDashboard';
+import ReportDetail from './pages/ReportDetail';
 
 
 /**
@@ -139,6 +141,24 @@ function App() {
             }
           />
 
+          <Route
+            path="/reports"
+            element={
+              <ProtectedRoute>
+                <ReportsDashboard />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/reports/:id"
+            element={
+              <ProtectedRoute>
+                <ReportDetail />
+              </ProtectedRoute>
+            }
+          />
+
           {/* 404 & Fallback */}
           <Route path="/404" element={<NotFoundPage />} />
           <Route path="*" element={<Navigate to="/404" replace />} />
@@ -149,4 +169,3 @@ function App() {
 }
 
 export default App;
-

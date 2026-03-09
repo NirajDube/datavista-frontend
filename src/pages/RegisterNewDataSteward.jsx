@@ -2,8 +2,8 @@ import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FiMail, FiLock, FiEye, FiEyeOff, FiArrowRight, FiUser, FiPhone, FiBriefcase, FiChevronDown } from 'react-icons/fi';
 import logo from '../assets/logo.png';
-import axios from 'axios';
 import toast from 'react-hot-toast';
+import apiClient from '../api/Client';
 
 const RegisterPage = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -129,7 +129,7 @@ const RegisterPage = () => {
     };
 
     try {
-      const response = await axios.post('http://localhost:9090/api/v1/auth/register', payload);
+      const response = await apiClient.post('auth/register', payload);
       if (response.status === 201) {
         toast.success('Registration successful');
         navigate('/');

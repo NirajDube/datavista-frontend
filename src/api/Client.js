@@ -22,8 +22,9 @@ apiClient.interceptors.request.use(
       const storedUser = localStorage.getItem('user');
       if (storedUser) {
         const parsed = JSON.parse(storedUser);
-        if (parsed?.userId) {
-          config.headers['X-User-Id'] = parsed.userId;
+        console.log("Attaching userId to request:",parsed);
+        if (parsed?.token) {
+          config.headers['Authorization'] = `Bearer ${parsed.token}`;
         }
       }
     } catch (e) { /* ignore */ }
