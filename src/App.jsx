@@ -116,6 +116,13 @@ function App() {
             }
           />
 
+          <Route path="/quality/:id" 
+          element={
+          <ProtectedRoute>
+            <QualityBatchList />
+            </ProtectedRoute>
+          } />
+
           <Route path="/quality"
             element={
               <ProtectedRoute>
