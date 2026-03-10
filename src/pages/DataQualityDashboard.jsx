@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import axios from 'axios';
 import Sidebar from '../components/Sidebar';
 import Header from '../components/Header';
 import SidebarToggle from '../components/SidebarToggle';
 import QualityKpiGrid from '../components/quality/QualityKpiGrid';
 import QualityTable from '../components/quality/QualityTable';
 import { FiArrowLeft } from 'react-icons/fi';
+import apiClient from '../api/Client';
 
 const DataQualityDashboard = () => {
   const { datasetId, jobId } = useParams();
@@ -15,7 +15,7 @@ const DataQualityDashboard = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
   useEffect(() => {
-    axios.get(`http://localhost:9090/api/v1/quality/datasets/${datasetId}/quality-checks/${jobId}/report`)
+    apiClient.get(`/quality/datasets/${datasetId}/quality-checks/${jobId}/report`)
       .then(res => setReport(res.data))
       .catch(err => console.error("Error fetching report:", err));
   }, [datasetId, jobId]);

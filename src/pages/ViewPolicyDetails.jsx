@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import ComplianceSidebar from '../components/ComplianceSidebar';
 import ComplianceHeader from '../components/ComplianceHeader';
-import axios from 'axios';
 import { FiArrowLeft, FiShield, FiClock, FiCheckCircle, FiAlertCircle, FiCalendar, FiFileText, FiUser } from 'react-icons/fi';
+import apiClient from '../api/Client';
 
 // Parses "XM YD" retention + created_at → precise expiry → correct status
 const getRetentionStatus = (createdAt, retentionPeriod) => {
@@ -38,7 +38,7 @@ const ViewPolicyDetails = () => {
     useEffect(() => {
         const fetchReport = async () => {
             try {
-                const res = await axios.get(`http://localhost:8081/api/v1/compliance-reports/${id}`);
+                const res = await apiClient.get(`/compliance-reports/${id}`);
                 setReport(res.data);
             } catch (err) {
                 console.error('Error fetching report:', err);

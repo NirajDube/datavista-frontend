@@ -46,7 +46,7 @@ function App() {
   return (
     <AuthProvider>
       <Router>
-        <Toaster position="top-right" />
+        <Toaster position="top-right" reverseOrder={false} />
         <Routes>
           <Route path="/" element={<LoginPage />} />
 
@@ -116,12 +116,12 @@ function App() {
             }
           />
 
-          <Route path="/quality/:id" 
-          element={
-          <ProtectedRoute>
-            <QualityBatchList />
-            </ProtectedRoute>
-          } />
+          <Route path="/quality/:id"
+            element={
+              <ProtectedRoute>
+                <QualityBatchList />
+              </ProtectedRoute>
+            } />
 
           <Route path="/quality"
             element={

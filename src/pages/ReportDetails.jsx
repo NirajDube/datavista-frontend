@@ -1,15 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import axios from 'axios';
 import toast from 'react-hot-toast';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import apiClient from '../api/Client';
 
 import ReportSidebar from '../components/ReportSidebar';
 import ReportHeader from '../components/ReportHeader'; 
 import { FiArrowLeft, FiDownload } from 'react-icons/fi';
-
-const BASE = 'http://localhost:8089/api/v1';
 
 export default function ReportDetail() {
     const { id } = useParams();
@@ -21,7 +19,7 @@ export default function ReportDetail() {
         const fetchReport = async () => {
             setLoading(true);
             try {
-                const res = await axios.get(`${BASE}/compliance-reports/${id}`);
+                const res = await apiClient.get(`/compliance-reports/${id}`);
                 setReport(res.data);
             } catch (err) {
                 toast.error('Failed to load report');

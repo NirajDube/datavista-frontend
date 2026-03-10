@@ -2,9 +2,7 @@ import { useState, useEffect } from 'react';
 import { FiSearch, FiAlertCircle } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import axios from 'axios';
-
-const API_BASE_URL = 'http://localhost:8081/api/v1';
+import apiClient from '../api/Client';
 
 function ComplianceHeader({ searchValue, onSearchChange, searchPlaceholder, hideSearch }) {
   const { user, logout } = useAuth();
@@ -22,7 +20,7 @@ function ComplianceHeader({ searchValue, onSearchChange, searchPlaceholder, hide
 
   const fetchViolationCount = async () => {
     try {
-      const response = await axios.get(`${API_BASE_URL}/compliance-reports`);
+      const response = await apiClient.get(`/compliance-reports`);
       const reviews = response.data || [];
       // Filter strictly for violated status
       const violations = reviews.filter(r => r.policy_status === 'VIOLATED');

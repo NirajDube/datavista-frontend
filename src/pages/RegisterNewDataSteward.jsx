@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FiMail, FiLock, FiEye, FiEyeOff, FiArrowRight, FiUser, FiPhone, FiBriefcase, FiChevronDown } from 'react-icons/fi';
 import logo from '../assets/logo.png';
-import toast from 'react-hot-toast';
+import toast, { Toaster } from 'react-hot-toast';
 import apiClient from '../api/Client';
 
 const RegisterPage = () => {
@@ -122,7 +122,6 @@ const RegisterPage = () => {
       return;
     }
 
-    // api endpoint: POST http://localhost:9090/api/v1/auth/register
     const payload = {
       ...formData,
       role: 'DATA_STEWARD'
@@ -131,10 +130,32 @@ const RegisterPage = () => {
     try {
       const response = await apiClient.post('auth/register', payload);
       if (response.status === 201) {
-        toast.success('Registration successful');
+        toast.success('Registration successful',
+          {
+            duration: 3000,
+            style: {
+              borderRadius: '10px',
+              background: '#00a65a',
+              color: '#fff',
+              fontWeight: 'bold',
+              fontFamily: 'Inter, system-ui, sans-serif',
+            }
+          }
+        );
         navigate('/');
       } else {
-        toast.error('Registration failed');
+        toast.error('Registration failed',
+          {
+            duration: 3000,
+            style: {
+              borderRadius: '10px',
+              background: '#dc2626',
+              color: '#fff',
+              fontWeight: 'bold',
+              fontFamily: 'Inter, system-ui, sans-serif',
+            }
+          }
+        );
       }
     } catch (error) {
       console.log(payload);

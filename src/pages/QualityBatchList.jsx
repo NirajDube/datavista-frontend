@@ -3,8 +3,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import Header from '../components/Header';
 import SidebarToggle from '../components/SidebarToggle';
-import axios from 'axios';
-import { FiHardDrive, FiSearch, FiFilter, FiChevronDown, FiCheck, FiClock } from 'react-icons/fi';
+import { FiHardDrive, FiSearch, FiFilter, FiChevronDown, FiCheck, FiClock, FiUploadCloud } from 'react-icons/fi';
+import apiClient from '../api/Client';
 
 const QualityBatchList = () => {
   const [batches, setBatches] = useState([]);
@@ -12,6 +12,7 @@ const QualityBatchList = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   const dropdownRef = useRef(null);
 
   const navigate = useNavigate();
@@ -30,14 +31,13 @@ const QualityBatchList = () => {
 
   // 1. Fetch all available datasets for the dropdown
   useEffect(() => {
-    axios.get('http://localhost:9090/api/v1/quality/datasets')
+    apiClient.get('/quality/datasets')
       .then(res => setDatasets(Array.isArray(res.data) ? res.data : []))
       .catch(err => console.error('Error fetching datasets:', err));
   }, []);
 
   // 2. Fetch quality jobs for the selected dataset
   useEffect(() => {
-    // If no ID is in URL but datasets exist, redirect to the first dataset
     if (!id && datasets.length > 0) {
       navigate(`/quality/${datasets[0].id}`, { replace: true });
       return;
@@ -45,19 +45,43 @@ const QualityBatchList = () => {
 
     const fetchBatches = () => {
       if (!id) return;
-      axios.get(`http://localhost:9090/api/v1/quality/datasets/${id}/quality-checks`)
+      apiClient.get(`/quality/datasets/${id}/quality-checks`)
         .then(response => {
           const data = Array.isArray(response.data) ? response.data : [];
-          // Sort by jobId descending so the newest jobs appear first
           setBatches([...data].sort((a, b) => b.jobId - a.jobId));
         })
         .catch(err => console.error('API Error:', err));
     };
 
     fetchBatches();
-    const interval = setInterval(fetchBatches, 10000); // Poll every 10 seconds
+    const interval = setInterval(fetchBatches, 10000);
     return () => clearInterval(interval);
   }, [id, datasets, navigate]);
+
+  // NEW: Handle Multi-Format File Upload (CSV, JSON, EXCEL)
+  const handleFileUpload = async (event) => {
+    const file = event.target.files[0];
+    if (!file || !id) return;
+
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('operatorId', 'USER_UI');
+
+    setIsUploading(true);
+    try {
+      await apiClient.post(`/quality/datasets/${id}/initiate`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      alert("File uploaded successfully! Processing started.");
+      // Refresh list
+      window.location.reload();
+    } catch (error) {
+      console.error("Upload failed:", error);
+      alert("Failed to upload file. Please check if the format is supported.");
+    } finally {
+      setIsUploading(false);
+    }
+  };
 
   const currentDataset = datasets.find(d => d.id.toString() === id?.toString());
 
@@ -74,8 +98,8 @@ const QualityBatchList = () => {
         <main className="flex-1 p-8">
           <div className="max-w-7xl mx-auto">
 
-            {/* Header Section with Dropdown Filter */}
-            <div className="flex justify-between items-center mb-10">
+            {/* Header Section */}
+            <div className="flex justify-between items-center mb-6">
               <div className="flex items-center gap-4">
                 <h1 className="text-2xl font-bold text-[#1e293b] tracking-tight">Quality Analysis</h1>
 
@@ -105,8 +129,10 @@ const QualityBatchList = () => {
                   )}
                 </div>
               </div>
+            </div>
 
-              {/* Search Bar */}
+            {/* Search Bar */}
+            <div className="mb-10 flex justify-end">
               <div className="relative w-80">
                 <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
@@ -125,16 +151,14 @@ const QualityBatchList = () => {
                 .map(batch => (
                   <div
                     key={batch.jobId}
-                    onClick={() => navigate(`/quality/${id}/${batch.jobId}`)} // Navigates to the report
+                    onClick={() => navigate(`/quality/${id}/${batch.jobId}`)}
                     className="bg-white border border-slate-100 rounded-3xl p-8 shadow-sm hover:shadow-md cursor-pointer transition-all relative group"
                   >
                     <div className="flex justify-between mb-8">
                       <div className="w-10 h-10 bg-slate-50 text-slate-700 rounded-xl flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-colors">
                         <FiHardDrive size={20} />
                       </div>
-                      {/* Status Badge mapping to FAIL/FAILED or COMPLETED */}
-                      <span className={`text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest ${batch.status === 'FAILED' || batch.status === 'FAIL' ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-600'
-                        }`}>
+                      <span className={`text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest ${batch.status === 'FAILED' || batch.status === 'FAIL' ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-600'}`}>
                         {batch.status}
                       </span>
                     </div>
@@ -145,7 +169,6 @@ const QualityBatchList = () => {
                     <div className="flex items-center gap-12 pt-6 mt-8 border-t border-slate-100">
                       <div>
                         <p className="text-[10px] uppercase text-slate-400 font-bold mb-1 tracking-widest">Health Score</p>
-                        {/* Color coding health score based on threshold */}
                         <p className={`text-2xl font-bold ${batch.healthScore < 70 ? 'text-rose-600' : 'text-emerald-600'}`}>
                           {batch.healthScore}%
                         </p>
@@ -156,7 +179,6 @@ const QualityBatchList = () => {
                       </div>
                     </div>
 
-                    {/* Timestamp Display */}
                     <div className="absolute bottom-8 right-8 flex items-center gap-1 text-[9px] text-slate-600 font-bold uppercase tracking-[0.15em]">
                       <FiClock size={12} />
                       {batch.createdAt ? new Date(batch.createdAt).toLocaleDateString() : 'N/A'}
@@ -183,5 +205,4 @@ const QualityBatchList = () => {
   );
 };
 
-export default QualityBatchList;
-``
+export default QualityBatchList;  

@@ -2,10 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import ComplianceSidebar from '../components/ComplianceSidebar';
 import ComplianceHeader from '../components/ComplianceHeader';
-import client from '../api/Client';
-import axios from 'axios';
 import toast from 'react-hot-toast';
 import { FiArrowLeft, FiCheckCircle, FiAlertCircle, FiSave, FiShield, FiActivity, FiUser, FiMail, FiAtSign, FiPhone } from 'react-icons/fi';
+import apiClient from '../api/Client';
 
 // Parses "XM YD" retention + created_at → precise expiry → correct status
 const getRetentionStatus = (createdAt, retentionPeriod) => {
@@ -61,7 +60,7 @@ const ReviewPolicy = () => {
     const fetchReview = async () => {
         setLoading(true);
         try {
-            const res = await axios.get(`http://localhost:8081/api/v1/compliance-reports/${reviewId}`);
+            const res = await apiClient.get(`/compliance-reports/${reviewId}`);
             setReviewData(res.data);
             setFormData({
                 compliance_status: res.data.compliance_status === 'PENDING' ? '' : (res.data.compliance_status || ''),
@@ -89,7 +88,7 @@ const ReviewPolicy = () => {
                 compliance_status: formData.compliance_status.toUpperCase(),
                 comment: formData.comment
             };
-            await axios.patch(`http://localhost:8081/api/v1/compliance-reports/${reviewId}`, payload);
+            await apiClient.patch(`/compliance-reports/${reviewId}`, payload);
             window.dispatchEvent(new CustomEvent('compliance-updated'));
             toast.success('Review submitted successfully');
             navigate('/governance');

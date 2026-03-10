@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
 import toast from 'react-hot-toast';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import apiClient from '../api/Client';
 
 import ReportSidebar from '../components/ReportSidebar';
 import ReportHeader from '../components/ReportHeader';
@@ -12,8 +12,6 @@ import {
     FiCheckCircle, FiAlertCircle, FiTrendingUp, FiPlus,
     FiShield
 } from 'react-icons/fi';
-
-const BASE = 'http://localhost:8089/api/v1';
 
 export default function ReportsDashboard() {
     const navigate = useNavigate();
@@ -25,7 +23,7 @@ export default function ReportsDashboard() {
     const fetchReports = async () => {
         setLoading(true);
         try {
-            const res = await axios.get(`${BASE}/compliance-reports`);
+            const res = await apiClient.get('/compliance-reports');
             setReports(Array.isArray(res.data) ? res.data : []);
         } catch (err) {
             console.error(err);
@@ -40,7 +38,7 @@ export default function ReportsDashboard() {
     const handleGenerate = async () => {
         setGenerating(true);
         try {
-            await axios.post(`${BASE}/compliance-reports/generate`);
+            await apiClient.post('/compliance-reports/generate');
             toast.success('Compliance snapshot generated!');
             fetchReports();
         } catch (err) {

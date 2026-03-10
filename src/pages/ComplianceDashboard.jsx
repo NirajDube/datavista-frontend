@@ -2,8 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ComplianceSidebar from '../components/ComplianceSidebar';
 import ComplianceHeader from '../components/ComplianceHeader';
-import client from '../api/Client';
-import axios from 'axios';
+import apiClient from '../api/Client';
 import toast from 'react-hot-toast';
 import { FiShield, FiAlertCircle, FiCheckCircle, FiMoreVertical, FiFilter, FiDownload, FiEye, FiEdit2, FiTrash2, FiActivity, FiX, FiTrendingUp } from 'react-icons/fi';
 
@@ -42,7 +41,7 @@ const ComplianceDashboard = () => {
     const fetchData = async () => {
         setLoading(true);
         try {
-            const res = await axios.get('http://localhost:8081/api/v1/compliance-reports');
+            const res = await apiClient.get('/compliance-reports');
             setReviews(res.data);
         } catch (err) {
             console.error('Error fetching data:', err);
