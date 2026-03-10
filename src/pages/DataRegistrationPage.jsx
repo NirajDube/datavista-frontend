@@ -33,7 +33,6 @@ const DataRegistrationPage = () => {
     governance_rule: 'GDPR',
     retention_months: '',
     retention_days: '',
-    retention_seconds: '',
     is_masked: false
   });
 
@@ -102,7 +101,7 @@ const DataRegistrationPage = () => {
       return;
     }
 
-    const isRetentionMissing = !formData.retention_months && !formData.retention_days && !formData.retention_seconds;
+    const isRetentionMissing = !formData.retention_months && !formData.retention_days;
 
     if (isBasicInfoMissing || isRetentionMissing) {
       toast.error('Validation Error: Please fill all fields marked with *', {
@@ -143,7 +142,7 @@ const DataRegistrationPage = () => {
         },
         validation_rules: getMappedRules(),
         governance: {
-          retention_period: `${formData.retention_months}M ${formData.retention_days}D${formData.retention_seconds ? ` ${formData.retention_seconds}S` : ''}`,
+          retention_period: `${formData.retention_months}M ${formData.retention_days}D`,
           is_masked: formData.is_masked
         },
         version_id: 1,
@@ -191,7 +190,7 @@ const DataRegistrationPage = () => {
       setFormData({
         name: '', owner_unit_id: '', department: '', source_type: '',
         classification: 'INTERNAL', domain: '', description: '', owner_contact: '',
-        retention_months: '', retention_days: '', retention_seconds: '', is_masked: false
+        retention_months: '', retention_days: '', is_masked: false
       });
       setRules([]); setSchema([]); setSelectedFile(null);
     } catch (error) {
@@ -462,7 +461,6 @@ const DataRegistrationPage = () => {
                       <div className="flex gap-2">
                         <input name="retention_months" type="number" min="0" value={formData.retention_months} onChange={handleInputChange} placeholder="Months" className="search-input !pl-4" />
                         <input name="retention_days" type="number" min="0" value={formData.retention_days} onChange={handleInputChange} placeholder="Days" className="search-input !pl-4" />
-                        <input name="retention_seconds" type="number" min="0" value={formData.retention_seconds} onChange={handleInputChange} placeholder="Seconds" className="search-input !pl-4" />
                       </div>
                     </div>
                   </div>

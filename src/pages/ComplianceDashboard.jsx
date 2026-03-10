@@ -7,6 +7,28 @@ import axios from 'axios';
 import toast from 'react-hot-toast';
 import { FiShield, FiAlertCircle, FiCheckCircle, FiMoreVertical, FiFilter, FiDownload, FiEye, FiEdit2, FiTrash2, FiActivity, FiX, FiTrendingUp } from 'react-icons/fi';
 
+// Parses "XM YD" retention + created_at → precise expiry → correct status
+const getRetentionStatus = (createdAt, retentionPeriod) => {
+    if (!createdAt || !retentionPeriod) return null;
+    try {
+        const match = retentionPeriod.match(/(?:(\d+)M)?\s*(?:(\d+)D)?/i);
+        if (!match) return null;
+        const expiry = new Date(createdAt);
+        expiry.setMonth(expiry.getMonth() + parseInt(match[1] || '0'));
+        expiry.setDate(expiry.getDate() + parseInt(match[2] || '0'));
+        const now = new Date();
+        if (expiry < now) return { label: 'Expired', color: '#dc2626', bg: '#fef2f2', border: '#fee2e2', icon: '⛔' };
+        const midnight = new Date(); midnight.setHours(23, 59, 59, 999);
+        if (expiry <= midnight) return { label: 'Expiring today', color: '#d97706', bg: '#fffbeb', border: '#fde68a', icon: '⚠' };
+        const expiryDateLocal = new Date(expiry);
+        expiryDateLocal.setHours(0, 0, 0, 0);
+        const todayLocal = new Date(now);
+        todayLocal.setHours(0, 0, 0, 0);
+        const days = Math.round((expiryDateLocal - todayLocal) / 86400000);
+        return { label: `Expiring in ${days} days`, color: '#d97706', bg: '#fffbeb', border: '#fde68a', icon: '⚠' };
+    } catch { return null; }
+};
+
 const ComplianceDashboard = () => {
     const navigate = useNavigate();
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -71,7 +93,7 @@ const ComplianceDashboard = () => {
                         </div>
 
                         {/* Stat Cards */}
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px', marginBottom: '24px' }}>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                             {/* Total Reviews */}
                             <div style={{ background: '#fff', borderRadius: '12px', padding: '20px 24px', border: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                                 <div>
@@ -129,99 +151,100 @@ const ComplianceDashboard = () => {
                                     <span style={{ marginLeft: '12px', color: '#94a3b8', fontFamily: 'Inter, system-ui, sans-serif' }}>Loading reviews...</span>
                                 </div>
                             ) : reviews.length === 0 ? (
-                                <div style={{ textAlign: 'center', padding: '48px 0' }}>
-                                    <FiShield size={40} color="#cbd5e1" style={{ margin: '0 auto 12px' }} />
-                                    <p style={{ color: '#94a3b8', fontFamily: 'Inter, system-ui, sans-serif' }}>No compliance reviews yet</p>
+                                <div className="text-center py-12">
+                                    <FiShield size={40} className="text-slate-300 mx-auto mb-3" />
+                                    <p className="text-slate-400 font-inter">No compliance reviews yet</p>
                                 </div>
                             ) : (
-                                <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: 'Inter, system-ui, sans-serif' }}>
-                                    <thead>
-                                        <tr style={{ borderBottom: '1px solid #f1f5f9' }}>
-                                            <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '0.7rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Review ID</th>
-                                            <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '0.7rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Dataset Name</th>
-                                            <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '0.7rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Policy Type</th>
-                                            <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '0.7rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Policy Status</th>
-                                            <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '0.7rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Compliance</th>
-                                            <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '0.7rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Comments</th>
-                                            <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '0.7rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Created At</th>
-                                            <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '0.7rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Last Reviewed</th>
-                                            <th style={{ textAlign: 'center', padding: '12px 16px', fontSize: '0.7rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Actions</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {reviews.map((review) => (
-                                            <tr key={review.id} style={{ borderBottom: '1px solid #f8fafc' }}>
-                                                <td style={{ padding: '14px 16px', fontSize: '0.875rem', fontWeight: 500, color: '#1e293b' }}>{review.id}</td>
-                                                <td style={{ padding: '14px 16px', fontSize: '0.875rem', fontWeight: 500, color: '#1e293b' }}>{review.dataset_name}</td>
-                                                <td style={{ padding: '14px 16px', fontSize: '0.875rem', color: '#64748b' }}>
-                                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                                                        <span>Retention Policy</span>
-                                                        {review.days_remaining !== undefined && review.days_remaining !== null && (
-                                                            <span style={{
-                                                                fontSize: '0.7rem', fontWeight: 700,
-                                                                padding: '2px 8px', borderRadius: '999px', display: 'inline-block', width: 'fit-content',
-                                                                background: review.days_remaining < 0 ? '#fef2f2' : review.days_remaining <= 30 ? '#fffbeb' : '#f0fdf4',
-                                                                color: review.days_remaining < 0 ? '#dc2626' : review.days_remaining <= 30 ? '#d97706' : '#16a34a',
-                                                                border: `1px solid ${review.days_remaining < 0 ? '#fee2e2' : review.days_remaining <= 30 ? '#fde68a' : '#dcfce7'}`
-                                                            }}>
-                                                                {review.days_remaining < 0
-                                                                    ? `⚠ Expired ${Math.abs(review.days_remaining)}d ago`
-                                                                    : review.days_remaining <= 30
-                                                                        ? `⚠ Expiring in ${review.days_remaining}d`
-                                                                        : `✓ ${review.days_remaining}d left`}
-                                                            </span>
-                                                        )}
-                                                    </div>
-                                                </td>
-                                                <td style={{ padding: '14px 16px' }}>
-                                                    <span style={{ fontSize: '0.8rem', fontWeight: 600, color: review.policy_status === 'ACTIVE' ? '#16a34a' : review.policy_status === 'VIOLATED' ? '#dc2626' : '#ca8a04' }}>
-                                                        {review.policy_status || 'UNDER_REVIEW'}
-                                                    </span>
-                                                </td>
-                                                <td style={{ padding: '14px 16px' }}>
-                                                    <span style={{
-                                                        fontSize: '0.75rem',
-                                                        fontWeight: 700,
-                                                        padding: '4px 8px',
-                                                        borderRadius: '6px',
-                                                        background: review.compliance_status === 'COMPLIANT' ? '#f0fdf4' : review.compliance_status === 'NON_COMPLIANT' ? '#fef2f2' : '#f8fafc',
-                                                        color: review.compliance_status === 'COMPLIANT' ? '#16a34a' : review.compliance_status === 'NON_COMPLIANT' ? '#dc2626' : '#94a3b8',
-                                                        border: `1px solid ${review.compliance_status === 'COMPLIANT' ? '#dcfce7' : review.compliance_status === 'NON_COMPLIANT' ? '#fee2e2' : '#e2e8f0'}`
-                                                    }}>
-                                                        {review.compliance_status || 'PENDING'}
-                                                    </span>
-                                                </td>
-                                                <td style={{ padding: '14px 16px', fontSize: '0.8rem', color: '#475569', maxWidth: '200px' }}>
-                                                    <div className="truncate" title={review.review_comment}>{review.review_comment || '-'}</div>
-                                                </td>
-                                                <td style={{ padding: '14px 16px', fontSize: '0.8rem', color: '#64748b' }}>
-                                                    {review.created_at ? new Date(review.created_at).toLocaleString() : 'N/A'}
-                                                </td>
-                                                <td style={{ padding: '14px 16px', fontSize: '0.8rem', color: '#64748b' }}>
-                                                    {review.last_reviewed_at ? new Date(review.last_reviewed_at).toLocaleString() : '-'}
-                                                </td>
-                                                <td style={{ padding: '14px 16px', textAlign: 'center' }}>
-                                                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
-                                                        <button
-                                                            onClick={() => handleReviewClick(review)}
-                                                            style={{ padding: '6px', borderRadius: '6px', border: 'none', background: 'transparent', cursor: 'pointer', color: '#2563eb' }}
-                                                            title="Review Policy"
-                                                        >
-                                                            <FiEdit2 size={16} />
-                                                        </button>
-                                                        <button
-                                                            onClick={() => handleViewClick(review)}
-                                                            style={{ padding: '6px', borderRadius: '6px', border: 'none', background: 'transparent', cursor: 'pointer', color: '#64748b' }}
-                                                            title="View"
-                                                        >
-                                                            <FiEye size={16} />
-                                                        </button>
-                                                    </div>
-                                                </td>
+                                <div className="overflow-x-auto">
+                                    <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: 'Inter, system-ui, sans-serif' }}>
+                                        <thead>
+                                            <tr style={{ borderBottom: '1px solid #f1f5f9' }}>
+                                                <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '0.7rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Review ID</th>
+                                                <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '0.7rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Dataset Name</th>
+                                                <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '0.7rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Policy Type</th>
+                                                <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '0.7rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Policy Status</th>
+                                                <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '0.7rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Compliance</th>
+                                                <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '0.7rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Comments</th>
+                                                <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '0.7rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Created At</th>
+                                                <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '0.7rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Last Reviewed</th>
+                                                <th style={{ textAlign: 'center', padding: '12px 16px', fontSize: '0.7rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Actions</th>
                                             </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
+                                        </thead>
+                                        <tbody>
+                                            {reviews.map((review) => (
+                                                <tr key={review.id} style={{ borderBottom: '1px solid #f8fafc' }}>
+                                                    <td style={{ padding: '14px 16px', fontSize: '0.875rem', fontWeight: 500, color: '#1e293b' }}>{review.id}</td>
+                                                    <td style={{ padding: '14px 16px', fontSize: '0.875rem', fontWeight: 500, color: '#1e293b' }}>{review.dataset_name}</td>
+                                                    <td style={{ padding: '14px 16px', fontSize: '0.875rem', color: '#64748b' }}>
+                                                        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                                                            <span>Retention Policy</span>
+                                                            {(() => {
+                                                                const s = getRetentionStatus(review.created_at, review.retention_period);
+                                                                if (!s) return null;
+                                                                return (
+                                                                    <span style={{
+                                                                        fontSize: '0.7rem', fontWeight: 700,
+                                                                        padding: '2px 8px', borderRadius: '999px',
+                                                                        display: 'inline-block', width: 'fit-content',
+                                                                        background: s.bg, color: s.color, border: `1px solid ${s.border}`
+                                                                    }}>
+                                                                        {s.icon} {s.label}
+                                                                    </span>
+                                                                );
+                                                            })()}
+                                                        </div>
+                                                    </td>
+                                                    <td style={{ padding: '14px 16px' }}>
+                                                        <span style={{ fontSize: '0.8rem', fontWeight: 600, color: review.policy_status === 'ACTIVE' ? '#16a34a' : review.policy_status === 'VIOLATED' ? '#dc2626' : '#ca8a04' }}>
+                                                            {review.policy_status || 'UNDER_REVIEW'}
+                                                        </span>
+                                                    </td>
+                                                    <td style={{ padding: '14px 16px' }}>
+                                                        <span style={{
+                                                            fontSize: '0.75rem',
+                                                            fontWeight: 700,
+                                                            padding: '4px 8px',
+                                                            borderRadius: '6px',
+                                                            background: review.compliance_status === 'COMPLIANT' ? '#f0fdf4' : review.compliance_status === 'NON_COMPLIANT' ? '#fef2f2' : '#f8fafc',
+                                                            color: review.compliance_status === 'COMPLIANT' ? '#16a34a' : review.compliance_status === 'NON_COMPLIANT' ? '#dc2626' : '#94a3b8',
+                                                            border: `1px solid ${review.compliance_status === 'COMPLIANT' ? '#dcfce7' : review.compliance_status === 'NON_COMPLIANT' ? '#fee2e2' : '#e2e8f0'}`
+                                                        }}>
+                                                            {review.compliance_status || 'PENDING'}
+                                                        </span>
+                                                    </td>
+                                                    <td style={{ padding: '14px 16px', fontSize: '0.8rem', color: '#475569', maxWidth: '200px' }}>
+                                                        <div className="truncate" title={review.review_comment}>{review.review_comment || '-'}</div>
+                                                    </td>
+                                                    <td style={{ padding: '14px 16px', fontSize: '0.8rem', color: '#64748b' }}>
+                                                        {review.created_at ? new Date(review.created_at).toLocaleString() : 'N/A'}
+                                                    </td>
+                                                    <td style={{ padding: '14px 16px', fontSize: '0.8rem', color: '#64748b' }}>
+                                                        {review.last_reviewed_at ? new Date(review.last_reviewed_at).toLocaleString() : '-'}
+                                                    </td>
+                                                    <td style={{ padding: '14px 16px', textAlign: 'center' }}>
+                                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+                                                            <button
+                                                                onClick={() => handleReviewClick(review)}
+                                                                style={{ padding: '6px', borderRadius: '6px', border: 'none', background: 'transparent', cursor: 'pointer', color: '#2563eb' }}
+                                                                title="Review Policy"
+                                                            >
+                                                                <FiEdit2 size={16} />
+                                                            </button>
+                                                            <button
+                                                                onClick={() => handleViewClick(review)}
+                                                                style={{ padding: '6px', borderRadius: '6px', border: 'none', background: 'transparent', cursor: 'pointer', color: '#64748b' }}
+                                                                title="View"
+                                                            >
+                                                                <FiEye size={16} />
+                                                            </button>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
                             )}
                         </div>
                     </div>

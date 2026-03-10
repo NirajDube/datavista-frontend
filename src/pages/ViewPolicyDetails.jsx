@@ -5,6 +5,28 @@ import ComplianceHeader from '../components/ComplianceHeader';
 import axios from 'axios';
 import { FiArrowLeft, FiShield, FiClock, FiCheckCircle, FiAlertCircle, FiCalendar, FiFileText, FiUser } from 'react-icons/fi';
 
+// Parses "XM YD" retention + created_at → precise expiry → correct status
+const getRetentionStatus = (createdAt, retentionPeriod) => {
+    if (!createdAt || !retentionPeriod) return null;
+    try {
+        const match = retentionPeriod.match(/(?:(\d+)M)?\s*(?:(\d+)D)?/i);
+        if (!match) return null;
+        const expiry = new Date(createdAt);
+        expiry.setMonth(expiry.getMonth() + parseInt(match[1] || '0'));
+        expiry.setDate(expiry.getDate() + parseInt(match[2] || '0'));
+        const now = new Date();
+        if (expiry < now) return { label: 'Expired', color: '#dc2626' };
+        const midnight = new Date(); midnight.setHours(23, 59, 59, 999);
+        if (expiry <= midnight) return { label: 'Expiring today', color: '#d97706' };
+        const expiryDateLocal = new Date(expiry);
+        expiryDateLocal.setHours(0, 0, 0, 0);
+        const todayLocal = new Date(now);
+        todayLocal.setHours(0, 0, 0, 0);
+        const days = Math.round((expiryDateLocal - todayLocal) / 86400000);
+        return { label: `Expiring in ${days} days`, color: '#d97706' };
+    } catch { return null; }
+};
+
 const ViewPolicyDetails = () => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
     const [report, setReport] = useState(null);
@@ -106,26 +128,26 @@ const ViewPolicyDetails = () => {
                         <div style={{ background: '#fff', borderRadius: '16px', border: '1px solid #e2e8f0', boxShadow: '0 1px 4px rgba(0,0,0,0.04)', overflow: 'hidden' }}>
 
                             {/* Header Strip */}
-                            <div style={{ background: 'linear-gradient(135deg, #1e293b 0%, #334155 100%)', padding: '28px 32px', display: 'flex', alignItems: 'center', gap: '16px' }}>
-                                <div style={{ width: '48px', height: '48px', background: 'rgba(255,255,255,0.15)', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            <div className="bg-gradient-to-br from-slate-800 to-slate-700 p-5 sm:p-7 sm:px-8 flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6">
+                                <div style={{ width: '48px', height: '48px', background: 'rgba(255,255,255,0.15)', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                                     <FiShield size={24} color="#fff" />
                                 </div>
-                                <div>
+                                <div className="min-w-0">
                                     <p style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '0.7rem', color: 'rgba(255,255,255,0.6)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Dataset</p>
-                                    <h2 style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '1.35rem', fontWeight: 800, color: '#fff' }}>{report.dataset_name}</h2>
+                                    <h2 className="text-xl sm:text-2xl font-extrabold text-white truncate">{report.dataset_name}</h2>
                                 </div>
-                                <div style={{ marginLeft: 'auto', display: 'flex', gap: '10px' }}>
-                                    <span style={{ padding: '6px 14px', borderRadius: '999px', background: policyColors.bg, color: policyColors.text, border: `1px solid ${policyColors.border}`, fontFamily: 'Inter, system-ui, sans-serif', fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.04em' }}>
+                                <div className="mt-2 sm:mt-0 sm:ml-auto flex flex-wrap gap-2">
+                                    <span style={{ padding: '6px 14px', borderRadius: '999px', background: policyColors.bg, color: policyColors.text, border: `1px solid ${policyColors.border}`, fontFamily: 'Inter, system-ui, sans-serif', fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.04em', whiteSpace: 'nowrap' }}>
                                         {report.policy_status || 'UNKNOWN'}
                                     </span>
-                                    <span style={{ padding: '6px 14px', borderRadius: '999px', background: complianceColors.bg, color: complianceColors.text, border: `1px solid ${complianceColors.border}`, fontFamily: 'Inter, system-ui, sans-serif', fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.04em' }}>
+                                    <span style={{ padding: '6px 14px', borderRadius: '999px', background: complianceColors.bg, color: complianceColors.text, border: `1px solid ${complianceColors.border}`, fontFamily: 'Inter, system-ui, sans-serif', fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.04em', whiteSpace: 'nowrap' }}>
                                         {report.compliance_status || 'PENDING'}
                                     </span>
                                 </div>
                             </div>
 
                             {/* Detail Grid */}
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1px', background: '#f1f5f9' }}>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-[1px] bg-slate-100">
 
                                 {/* Review ID */}
                                 <div style={{ background: '#fff', padding: '22px 28px' }}>
@@ -151,14 +173,14 @@ const ViewPolicyDetails = () => {
                                     </div>
                                 </div>
 
-                                {/* Days Remaining — right-aligned */}
-                                <div style={{ background: '#fff', padding: '22px 28px', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', justifyContent: 'center', textAlign: 'right' }}>
-                                    <p style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '0.7rem', color: '#94a3b8', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' }}>Days Remaining</p>
-                                    <p style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '1.4rem', fontWeight: 800, color: getDaysColor(report.days_remaining) }}>
-                                        {report.days_remaining !== null && report.days_remaining !== undefined
-                                            ? (report.days_remaining < 0 ? `${Math.abs(report.days_remaining)}d Expired` : `${report.days_remaining}d`)
-                                            : '—'}
-                                    </p>
+                                {/* Days Remaining — right-aligned on desktop, left on mobile */}
+                                <div className="bg-white p-5 sm:p-7 flex flex-col items-start sm:items-end justify-center sm:text-right">
+                                    <p style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '0.7rem', color: '#94a3b8', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' }}>Retention Status</p>
+                                    {(() => {
+                                        const s = getRetentionStatus(report.created_at, report.retention_period);
+                                        if (!s) return <p style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '1.1rem', fontWeight: 800, color: '#64748b' }}>—</p>;
+                                        return <p style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '1.1rem', fontWeight: 800, color: s.color }}>{s.label}</p>;
+                                    })()}
                                 </div>
 
                                 {/* Created At */}
@@ -196,16 +218,16 @@ const ViewPolicyDetails = () => {
                             </div>
 
                             {/* Footer */}
-                            <div style={{ padding: '20px 28px', borderTop: '1px solid #f1f5f9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <div className="p-5 sm:p-7 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-4">
                                 <button
                                     onClick={() => navigate('/governance')}
-                                    style={{ fontFamily: 'Inter, system-ui, sans-serif', padding: '10px 22px', borderRadius: '10px', border: '1px solid #e2e8f0', background: '#fff', color: '#475569', fontWeight: 600, fontSize: '0.875rem', cursor: 'pointer' }}
+                                    className="w-full sm:w-auto font-inter px-5 py-2.5 rounded-lg border border-slate-200 bg-white text-slate-600 font-semibold text-sm cursor-pointer hover:bg-slate-50 transition-colors"
                                 >
                                     ← Back
                                 </button>
                                 <button
                                     onClick={() => navigate(`/review-policy?id=${id}`)}
-                                    style={{ fontFamily: 'Inter, system-ui, sans-serif', padding: '10px 22px', borderRadius: '10px', border: 'none', background: '#2563eb', color: '#fff', fontWeight: 700, fontSize: '0.875rem', cursor: 'pointer' }}
+                                    className="w-full sm:w-auto font-inter px-5 py-2.5 rounded-lg border-none bg-blue-600 text-white font-bold text-sm cursor-pointer hover:bg-blue-700 transition-colors"
                                 >
                                     ✏ Review / Update Policy
                                 </button>

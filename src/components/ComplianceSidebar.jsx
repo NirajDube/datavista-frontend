@@ -22,9 +22,9 @@ function ComplianceSidebar({ isOpen, onClose }) {
         onClick={onClose}
       />
 
-      <aside className={`fixed lg:static inset-y-0 left-0 z-50 bg-[#0f172a] transition-all duration-300 
+      <aside className={`fixed inset-y-0 left-0 z-50 bg-[#0f172a] transition-all duration-300 
         ${isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
-        ${isCollapsed ? 'lg:w-24' : 'lg:w-72'} w-72 flex flex-col shadow-2xl`}>
+        ${isCollapsed ? 'lg:w-24' : 'lg:w-72'} w-72 flex flex-col shadow-2xl lg:sticky lg:top-0 lg:h-screen lg:shrink-0`}>
 
         {/* Desktop Collapse Arrow */}
         <button
