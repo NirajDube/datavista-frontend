@@ -36,7 +36,7 @@ function RegisterLineages() {
 
     const handleSubmit = async () => {
         // Validation check with toast
-        if (!datasetId || !upstreamSource || !downstreamTarget) {
+        if (!datasetId || !upstreamSource || !downstreamTarget || !transformationLogic) {
             toast.error('Please fill in all mapping fields');
             return;
         }
@@ -93,7 +93,7 @@ function RegisterLineages() {
                             <div className="flex flex-col md:flex-row items-end gap-4">
                                 
                                 <div className="flex-1 w-full">
-                                    <label className="block text-xs font-bold text-slate-700 mb-2 uppercase">Source</label>
+                                    <label className="block text-xs font-bold text-slate-700 mb-2 uppercase">Source <span className="text-red-500 ml-1">*</span></label>
                                     <select
                                         value={upstreamSource}
                                         onChange={(e) => setUpstreamSource(e.target.value)}
@@ -107,7 +107,7 @@ function RegisterLineages() {
                                 <div className="pb-3 text-slate-300 hidden md:block">➔</div>
 
                                 <div className="flex-1 w-full bg-blue-50/50 p-3 rounded-lg border border-blue-100">
-                                    <label className="block text-xs font-bold text-blue-600 mb-2 uppercase">Dataset</label>
+                                    <label className="block text-xs font-bold text-blue-600 mb-2 uppercase">Dataset <span className="text-red-500 ml-1">*</span></label>
                                     <select
                                         value={datasetId}
                                         onChange={(e) => setDatasetId(e.target.value)}
@@ -121,7 +121,7 @@ function RegisterLineages() {
                                 <div className="pb-3 text-slate-300 hidden md:block">➔</div>
 
                                 <div className="flex-1 w-full">
-                                    <label className="block text-xs font-bold text-slate-700 mb-2 uppercase">Target</label>
+                                    <label className="block text-xs font-bold text-slate-700 mb-2 uppercase">Target <span className="text-red-500 ml-1">*</span></label>
                                     <select
                                         value={downstreamTarget}
                                         onChange={(e) => setDownstreamTarget(e.target.value)}
@@ -136,7 +136,7 @@ function RegisterLineages() {
 
                         {/* Transformation Logic Section */}
                         <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-                            <h2 className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4">Transformation Logic</h2>
+                            <h2 className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4">Transformation Logic <span className="text-red-500 ml-1">*</span></h2>
                             <textarea
                                 value={transformationLogic}
                                 onChange={(e) => setTransformationLogic(e.target.value)}

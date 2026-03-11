@@ -129,7 +129,7 @@ const RegisterPage = () => {
 
     try {
       const response = await apiClient.post('auth/register', payload);
-      if (response.status === 201) {
+      if (response.status === 201 || response.status === 200) {
         toast.success('Registration successful',
           {
             duration: 3000,
@@ -179,6 +179,16 @@ const RegisterPage = () => {
 
         <div className="bg-white border border-slate-100 rounded-[32px] shadow-2xl overflow-hidden">
           <form autoComplete='off' className="p-6 md:p-8 space-y-5" onSubmit={(e) => e.preventDefault()}>
+            <div style={{
+              position: 'absolute',
+              top: '-1000px',
+              left: '-1000px',
+              width: '1px',
+              height: '1px',
+              overflow: 'hidden'
+            }}>
+              <input type="password" name="password" tabIndex="-1" />
+            </div>
 
             {/* Row 1: First & Last Name */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -213,9 +223,16 @@ const RegisterPage = () => {
               <div className="relative">
                 <FiUser className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" size={18} />
                 <input
-                  type="text" name="username" required placeholder="johndoe99"
+                  type="text"
+                  name="username"
+                  required
+                  placeholder="johndoe99"
                   className="w-full h-12 pl-12 bg-slate-50/50 border border-slate-200 rounded-xl outline-none focus:border-[#00a65a] text-sm"
-                  value={formData.username} onChange={handleChange}
+                  value={formData.username}
+                  onChange={handleChange}
+                  readOnly
+                  onFocus={(e) => e.target.removeAttribute('readonly')}
+                  onBlur={(e) => e.target.setAttribute('readonly', 'true')}
                 />
               </div>
             </div>
@@ -330,7 +347,7 @@ const RegisterPage = () => {
             <button
               onClick={handleSubmit}
               type="submit"
-              className="w-full bg-[#00a65a] hover:bg-emerald-600 text-white py-4 mt-2 rounded-xl font-bold text-sm shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2"
+              className="w-full cursor-pointer bg-[#00a65a] hover:bg-emerald-600 text-white py-4 mt-2 rounded-xl font-bold text-sm shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2"
             >
               Complete Registration <FiArrowRight />
             </button>
@@ -338,7 +355,7 @@ const RegisterPage = () => {
             <div className="text-center mt-6 pt-4 border-t border-slate-100">
               <p className="text-sm text-slate-500 font-medium">
                 Already have an account?{' '}
-                <button type="button" onClick={() => navigate('/')} className="text-[#00a65a] hover:text-emerald-700 font-bold hover:underline transition-all">
+                <button type="button" onClick={() => navigate('/')} className="text-[#00a65a] hover:text-emerald-700 font-bold cursor-pointer hover:underline transition-all">
                   Log in
                 </button>
               </p>

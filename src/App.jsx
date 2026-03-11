@@ -81,7 +81,7 @@ function App() {
             }
           />
 
-          <Route path="/register-lineage"
+          <Route path="/map-lineages"
             element={
               <ProtectedRoute>
                 <RegisterLineages />
